@@ -578,15 +578,15 @@ function recTick(dt){recT-=dt;if(recT>0)return;recT=.1;let hy=yaw,hp=pitch,hr=0,
     for(const c of[ctrlR,ctrlL]){if(!c){hands.push(null);continue;}_rv.copy(c.position).sub(camera.position).applyAxisAngle(new T.Vector3(0,1,0),-_he.y);hands.push([_rv.x,_rv.y+1.62,_rv.z]);}}
   REC.push({x:pos.x,y:pos.y,z:pos.z,hy,hp,hr,hands});if(REC.length>1800)REC.shift();}
 // the other recording
-const ent={play:0,seen:0,next:100};let ENT=null,blinkT=0;
+const ent={play:0,seen:0,next:60};let ENT=null,blinkT=0;
 const RK=(()=>{const v=new URLSearchParams(location.search).get('rk');return v===null?-1:+v;})();if(RK>=0)ent.next=8;
-const entStage=()=>RK>=0?RK:ent.play<300?0:ent.play<900?1:ent.play<1800?2:3;
+const entStage=()=>RK>=0?RK:ent.play<180?0:ent.play<900?1:ent.play<1800?2:3;
 const entMatP=entMat(TX.steve);
 function makePlayerModel(){const m=entMatP,g=new T.Group(),root=new T.Group();g.add(root);
-  root.add(part(mcBox(8,12,4,16,16,64,64),m,0,18,0));root.add(part(mcBox(4,12,4,0,16,64,64),m,2,6,0));root.add(part(mcBox(4,12,4,16,48,64,64),m,-2,6,0));
+  root.add(part(mcBox(8,12,4,16,16,64,64),m,0,18,0));const legs=[];for(const[s,u,v]of[[1,0,16],[-1,16,48]]){const p=new T.Group();p.position.set(s*2/16,12/16,0);const l=new T.Mesh(mcBox(4,12,4,u,v,64,64),m);l.position.y=-6/16;p.add(l);root.add(p);legs.push(p);}
   const neck=new T.Group();neck.position.set(0,24/16,0);neck.rotation.order='YXZ';neck.add(part(mcBox(8,8,8,0,0,64,64),m,0,4,0));root.add(neck);
   const arms=[];for(const s of[1,-1]){const p=new T.Group();p.position.set(s*6/16,22/16,0);const a=new T.Mesh(mcBox(4,12,4,s>0?40:32,s>0?16:48,64,64),m);a.position.y=-4/16;p.add(a);root.add(p);arms.push(p);}
-  return{g,root,neck,arms};}
+  return{g,root,neck,arms,legs};}
 const _sv=new T.Vector3(),_dn=new T.Vector3(0,-1,0),_hv=new T.Vector3();
 function camInfo(){const o=new T.Vector3(),d=new T.Vector3();camera.getWorldPosition(o);camera.getWorldDirection(d);return{o,d};}
 function inView(x,y,z,los){const{o,d}=camInfo();_sv.set(x-o.x,y-o.y,z-o.z);const l=_sv.length();if(l>scene.fog.far+2||_sv.dot(d)/l<=.45)return false;
@@ -630,8 +630,19 @@ function entTick(dt){if(blinkT>0){blinkT-=dt;if(blinkT<=0)$('blk').hidden=true;}
     E.evtT-=dt;if(E.evtT<=0&&!E.evt){const r=Math.random();E.evt=r<.4?'adjust':r<.75?'hands':'shift';E.evtT=1.4+Math.random()*1.2;}
     else if(E.evt&&E.evtT<=0){E.evt=null;E.evtT=7+Math.random()*12;}
     if(E.evt==='hands'){E.tp=-.75;E.ty*=.9;}
+    // walks somewhere, unhurried, then stands and looks around. never toward you.
+    if(!E.walkTo&&!E.glide&&!E.evt&&Math.random()<dt*(E.st===1?.05:.09)){for(let i=0;i<12;i++){const a=toP+(Math.random()<.5?1:-1)*(Math.PI*(.15+Math.random()*.4)),r=4+Math.random()*7,tx=E.x+Math.sin(a)*r,tz=E.z+Math.cos(a)*r;
+        if(tx>1&&tz>1&&tx<N-1&&tz<N-1&&Math.hypot(tx-pos.x,tz-pos.z)>6){E.walkTo={x:tx,z:tz,v:0,stuck:0};break;}}}
+    if(E.walkTo){const W=E.walkTo,dx=W.x-E.x,dz=W.z-E.z,dl=Math.hypot(dx,dz),want=Math.atan2(-dx,-dz);
+      E.yaw+=wrapA(want-E.yaw)*Math.min(1,dt*2.2);const fac=Math.max(0,Math.cos(wrapA(want-E.yaw)));
+      W.v+=((dl>.6?1.15*fac:0)-W.v)*Math.min(1,dt*2.5);const nx=E.x+Math.sin(E.yaw+Math.PI)*W.v*dt,nz=E.z+Math.cos(E.yaw+Math.PI)*W.v*dt;
+      const fl=floorsAt(nx,nz).filter(f=>f-E.y<=1.01&&E.y-f<=3);
+      if(fl.length&&!world.has(key(Math.floor(nx),Math.floor(E.y)+1,Math.floor(nz)))){E.x=nx;E.z=nz;const f=fl.reduce((a,b)=>Math.abs(b-E.y)<Math.abs(a-E.y)?b:a);E.y+=(f-E.y)*Math.min(1,dt*(f>E.y?7:10));}else W.stuck+=dt;
+      E.stride=(E.stride||0)+W.v*dt*3.2;const st2=Math.floor(E.stride/Math.PI);if(W.v>.3&&st2!==E.lastStep){E.lastStep=st2;const bt=world.get(key(Math.floor(E.x),Math.floor(E.y-.5),Math.floor(E.z)))||'grass',m=matOf(bt);play('step/'+m+rn(STEPN[m]),.22,1,new T.Vector3(E.x,E.y,E.z));}
+      if((dl<.6&&W.v<.05)||W.stuck>1.5){E.walkTo=null;E.look=.4;}}
+    E.wv=E.walkTo?E.walkTo.v:0;
     // stage 2: moves like a seated tester on a thumbstick: smooth glide, no steps
-    if(E.st===2){if(!E.glide&&Math.random()<dt*.06&&!seen){const a=E.yaw+Math.PI+(Math.random()-.5)*1.5;E.glide={dx:Math.sin(a),dz:Math.cos(a),t:2+Math.random()*3,v:0};}
+    if(E.st===2&&!E.walkTo){if(!E.glide&&Math.random()<dt*.06&&!seen){const a=E.yaw+Math.PI+(Math.random()-.5)*1.5;E.glide={dx:Math.sin(a),dz:Math.cos(a),t:2+Math.random()*3,v:0};}
       if(E.glide){const G=E.glide;G.t-=dt;G.v+=((G.t>0?1.6:0)-G.v)*Math.min(1,dt*3);const nx=E.x+G.dx*G.v*dt,nz=E.z+G.dz*G.v*dt;
         const fl=floorsAt(nx,nz).filter(f=>Math.abs(f-E.y)<=1.01);if(fl.length&&nx>0&&nz>0&&nx<N&&nz<N){E.x=nx;E.z=nz;E.y+=(fl[0]-E.y)*Math.min(1,dt*8);}else G.t=Math.min(G.t,0);
         if(G.t<=0&&G.v<.05)E.glide=null;}}}
@@ -639,9 +650,11 @@ function entTick(dt){if(blinkT>0){blinkT-=dt;if(blinkT<=0)$('blk').hidden=true;}
   const t=E.t,nY=Math.sin(t*1.31)*.012+Math.sin(t*2.93+1)*.007+Math.sin(t*.37)*.02,nP=Math.sin(t*1.07+2)*.01+Math.sin(t*3.1)*.005;
   E.neck.rotation.set(Math.max(-1.3,Math.min(1,E.gp+nP)),Math.max(-1.4,Math.min(1.4,E.gy+nY)),E.gr+Math.sin(t*.61)*.01);
   E.neck.position.set(Math.sin(t*.41)*.012,24/16+Math.sin(t*1.6)*.005,Math.sin(t*.29)*.01);E.root.position.x=Math.sin(t*.27)*.01;
+  const sw=Math.sin(E.stride||0)*Math.min(1,(E.wv||0)/1.1)*.55;if(E.legs)E.legs.forEach((l,i)=>l.rotation.x=i?-sw:sw);
   E.arms.forEach((p,i)=>{const s=i?-1:1;let hx,hy,hz;
     if(hands&&hands[i]){_hv.set(hands[i][0],hands[i][1],hands[i][2]).applyAxisAngle(new T.Vector3(0,1,0),E.gy);hx=_hv.x;hy=_hv.y;hz=_hv.z;}
     else{hx=s*.27+Math.sin(t*.7+i*2)*.02;hy=.86+Math.sin(t*.9+i)*.015;hz=-.32+Math.sin(t*.5+i*3)*.02;
+      if(E.wv>.2&&!E.evt){hz+=(i?sw:-sw)*.35;hy-=.05;}
       if(E.evt==='adjust'&&i===0){hx=.24;hy=1.72;hz=-.02;}if(E.evt==='hands'){hy=1.08;hz=-.4;hx=s*.16;}}
     _hv.set(hx-p.position.x,hy-p.position.y,hz-p.position.z).normalize();p.quaternion.setFromUnitVectors(_dn,_hv);});
   lightCol(E.x,E.y+1.5,E.z,entMatP.color);E.g.position.set(E.x,E.y,E.z);E.g.rotation.y=E.yaw;}
@@ -717,7 +730,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.6.0','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.6.1','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1012,7 +1025,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.6.0)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.6.1)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

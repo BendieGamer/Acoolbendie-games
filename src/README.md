@@ -38,3 +38,7 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 - The End: one 16x16 end-stone chunk, no pillars. The dragon is a T-posed placeholder model with no AI and one hit to kill. Killing it builds the exit portal with the egg on top after 2.5s. The seven playback models, rec_07 and the rec book chest are still there.
 - Achievements (1.8 style, Pause → Achievements, toast top-right, and a plane in VR): Taking Inventory through The End. There's also a hidden one with a blank name and a missing-texture icon, granted when the entity vanishes. It unhides a dev-notes line.
 - Blazes fire 3 fireballs (2 hearts each) every ~3.5s. Standing in lava does 2 hearts every 0.5s.
+
+## dev 0.6.1 notes
+- The overworld entity now walks: it picks a spot 4–11 blocks away (sideways or away from you, never toward you), walks there at a slow pace with leg/arm swing and quiet footsteps, then stands and looks around. It can do this while you watch. Stage 2 still sometimes does the seated "thumbstick glide" instead.
+- It shows up sooner: stage 1 starts at 3 min of play and the first appearance is about 1 min after that (faster at night). `?rk=1` still forces it.

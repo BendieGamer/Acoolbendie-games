@@ -99,7 +99,7 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.1.8)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.1.9)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -513,13 +513,14 @@ function rayMob(max){const o=new T.Vector3(),d=new T.Vector3();aim(o,d);const r=
 function dmgOf(){const s=inv[slot],id=s&&s.id||'';return id==='stone_sword'?6:id==='wood_sword'?5:id.endsWith('_axe')?(id[1]==='t'?4:3):id.endsWith('_pickaxe')?(id[1]==='t'?3:2):1;}
 function hitMob(m,fx,fz){if(m.dead||m.inv>0)return;play(m.kind==='pig'?(m.hp-dmgOf()<=0?'mob/pig/death':'mob/pig/say'+rn(3)):'mob/cow/hurt'+rn(3),.9,1,new T.Vector3(m.x,m.y+.6,m.z));m.hp-=dmgOf();m.red=.35;m.inv=.4;const l=Math.hypot(fx,fz)||1;m.kx=fx/l*7;m.kz=fz/l*7;m.vy=5.5;m.ground=false;m.flee=4;m.yaw=Math.atan2(fx,fz)+Math.PI;
   if(m.hp<=0){m.dead=true;m.die=0;if(mode==='survival'){addItem(m.drop,1+Math.floor(Math.random()*3));drawInv();}}}
-function mobMove(m,dx,dz){const nx=m.x+dx,nz=m.z+dz;if(nx<.5||nz<.5||nx>N-.5||nz>N-.5)return false;const ny=top(nx,nz);
-  if(ny>m.y+.55){if(m.ground&&ny-m.y<=1.05&&!(m.jcd>0)){m.vy=7.4;m.ground=false;m.jcd=.45;}return false;}m.x=nx;m.z=nz;return true;}
+function topW(x,z,w){const h=w/2-.04;let t=-50;for(const dx of[-h,h])for(const dz of[-h,h])t=Math.max(t,top(x+dx,z+dz));return t;}
+function mobMove(m,dx,dz){const nx=m.x+dx,nz=m.z+dz;if(nx<.5||nz<.5||nx>N-.5||nz>N-.5)return false;const ny=topW(nx,nz,m.w);
+  if(ny>m.y+.02){if(m.ground&&ny-m.y<=1.05&&!(m.jcd>0)){m.vy=8.6;m.ground=false;m.jcd=.5;}return false;}m.x=nx;m.z=nz;return true;}
 function updateMobs(dt){for(let mi=mobs.length-1;mi>=0;mi--){const m=mobs[mi];
   if(m.dead){m.die+=dt;m.g.rotation.z=Math.min(Math.PI/2,m.die*5);m.mat.emissive.setRGB(.6,0,0);if(m.die>1){scene.remove(m.g);mobs.splice(mi,1);}continue;}
   m.inv=Math.max(0,(m.inv||0)-dt);m.red=Math.max(0,m.red-dt);m.mat.emissive.setRGB(m.red>0?.6:0,0,0);m.jcd=Math.max(0,(m.jcd||0)-dt);
   if(m.kx||m.kz){mobMove(m,m.kx*dt,0);mobMove(m,0,m.kz*dt);const f=Math.pow(.04,dt);m.kx*=f;m.kz*=f;if(Math.abs(m.kx)<.1)m.kx=0;if(Math.abs(m.kz)<.1)m.kz=0;}
-  m.vy=(m.vy||0)-28*dt;m.y+=m.vy*dt;const gy=top(m.x,m.z);if(m.y<=gy){m.y=gy;m.vy=0;m.ground=true;}else m.ground=false;
+  m.vy=(m.vy||0)-28*dt;m.y+=m.vy*dt;const gy=topW(m.x,m.z,m.w);if(m.y<=gy){m.y=gy;if(m.vy<0)m.vy=0;m.ground=true;}else m.ground=false;
   if(m.y<-20){scene.remove(m.g);mobs.splice(mi,1);continue;}
   if(m.flee>0){m.flee-=dt;m.walk=true;m.t=1;if(Math.random()<dt)m.tyaw=m.yaw+(Math.random()-.5)*2;}
   m.t-=dt;if(m.t<=0){m.walk=Math.random()<.55;m.tyaw=m.yaw+(Math.random()-.5)*3;m.t=2+Math.random()*4;}
@@ -566,7 +567,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr)t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');g2.fillText(t,96,22+i*22);});tx.needsUpdate=true;}};
   s.draw();g.position.set(x+.5,y,z+.5);g.rotation.y=Math.atan2(N/2-(x+.5),N/2-(z+.5));scene.add(g);signs.push(s);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.1.8','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.1.9','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -662,11 +663,15 @@ const xb=$('bXR');xb.style.backgroundImage=`url(${TX.btn})`;
 const xrNo=m=>{xb.disabled=true;xb.textContent=m;xb.style.backgroundImage=`url(${TX.btn_off})`;};
 if(!navigator.xr)xrNo('Enter VR (not available here)');
 else navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)xrNo('Enter VR (no headset found)');}).catch(()=>xrNo('Enter VR (blocked on this page)'));
-xb.onclick=()=>{navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}).then(s=>{
-  renderer.xr.setReferenceSpaceType('local-floor');renderer.xr.setSession(s);xrSession=s;xrOn=true;armL.visible=true;setVR(false);show('game');hudMesh.visible=true;vrHud();setTimeout(calibrate,1500);
-  if(ctrlR)ctrlR.add(handRoot);
-  s.addEventListener('end',()=>{xrOn=false;armL.visible=false;armDesk();vrPanel.visible=false;hudMesh.visible=false;xrSession=null;handRoot.rotation.set(0,0,0);camera.add(handRoot);show('pause');});
-}).catch(()=>xrNo('Enter VR (blocked on this page)'));};
+xb.onclick=()=>{if(!navigator.xr){xrNo('VR: no WebXR in this browser');return;}xb.textContent='Starting VR...';
+  let req;try{req=navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});}catch(e){xb.textContent='VR error: '+(e&&e.message||e);return;}
+  req.then(async s=>{
+    try{renderer.xr.setReferenceSpaceType('local-floor');await renderer.xr.setSession(s);}
+    catch(e){try{renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(s);}catch(e2){xb.textContent='VR error: '+(e2&&e2.message||e2);try{s.end();}catch(_){}return;}}
+    try{xrSession=s;xrOn=true;armL.visible=true;setVR(false);show('game');hudMesh.visible=true;vrHud();setTimeout(calibrate,1500);if(ctrlR)ctrlR.add(handRoot);}catch(e){console.error(e);}
+    xb.textContent='Enter VR (Oculus)';
+    s.addEventListener('end',()=>{xrOn=false;armL.visible=false;armDesk();vrPanel.visible=false;hudMesh.visible=false;xrSession=null;handRoot.rotation.set(0,0,0);camera.add(handRoot);show('pause');});
+  }).catch(e=>{xb.textContent='VR error: '+(e&&(e.name+' '+e.message)||e);});};
 
 // options + dev notes
 const OPT={fov:75,music:35,sfx:100,sens:1,rd:34};
@@ -714,7 +719,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.1.8)\n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.1.9)\n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}
   updateMobs(dt);

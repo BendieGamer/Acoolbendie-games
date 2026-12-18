@@ -1,5 +1,7 @@
 <canvas id="c"></canvas>
 <div id="toast"></div>
+<div id="blk" hidden></div>
+<div id="plist" hidden></div>
 <div id="hud" hidden>
   <div id="dbg"></div>
   <img class="ch" id="chA" alt=""><img class="ch" id="chL" alt=""><img class="ch" id="chR" alt="">
@@ -26,7 +28,7 @@
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.3.0)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.4.0)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -83,10 +85,30 @@ Rift DK1 only. Do not share builds outside the team.
 - removed a footstep sound that played while the player was standing still
 - it wasn't one of ours
 
+<b>dev 0.1.2</b>
+- hand tracking (Hydra). you can punch now
+- head + hand motion gets saved to rec/ every session, for the comfort study
+
+<b>dev 0.1.3</b>
+- rec playback: recordings play back on a player model inside the world, so we can watch a session from the outside
+- 6 testers. 7 files in rec/
+
+<b>dev 0.1.4</b>
+- deleted rec_07
+- rec_07 was back the next morning with a new timestamp
+
+<b>dev 0.2.0</b>
+- furnace, torches, iron tools
+- lighting pass. caves are actually dark now
+- playback model has no name tag. leaving it like that for now
+
 <b>known issues</b>
 - sign at spawn rewrites itself
 - player list says 2 in singleplayer
 - do not test after dark
+<span id="nx" hidden>- playback sometimes starts with no file loaded
+</span>
+
   </div>
   <button class="btn" id="bNotesDone">Done</button>
 </div>

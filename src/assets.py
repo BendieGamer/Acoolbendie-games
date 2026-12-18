@@ -66,4 +66,10 @@ def tintc(im,c):
     return im
 for k,(a,b) in {'pig':(0xF0A5A2,0xDB635F),'cow':(0x443626,0xA1A1A1),'zombie':(0x00AFAF,0x799C65),'skeleton':(0xC1C1C1,0x494949),'spider':(0x342D27,0xA80E0E)}.items():
     e=tintc(egg,a);e.alpha_composite(tintc(ov,b));out['i_egg_'+k]=b64(e)
+for n in ['furnace_front_off','furnace_front_on','furnace_side','furnace_top']: out[n]=b64(B(n))
+fu=Image.open(f'{T}/gui/container/furnace.png').convert('RGBA')
+out['gui_furnace']=b64(fu.crop((0,0,176,166)));out['fur_flame']=b64(fu.crop((176,0,190,14)));out['fur_arrow']=b64(fu.crop((176,14,200,31)))
+out['torch']=b64(B('torch_on'));out['i_torch']=out['torch']
+for n in ['iron_ingot','gold_ingot','iron_pickaxe','iron_axe','iron_shovel','iron_sword','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','porkchop_cooked','beef_cooked']:
+    out['i_'+n]=b64(Image.open(f'{T}/items/{n}.png').convert('RGBA'))
 print('const TX=' + json.dumps(out) + ';')

@@ -99,7 +99,7 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.1.7)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.1.8)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -360,12 +360,12 @@ function takeResult(){const o=craft();if(!o)return;if(cursor&&(cursor.id!==o.id|
   if(cursor)cursor.n+=o.n;else cursor={...o};for(let i=0;i<9;i++){const s=grid[i];if(s){s.n--;if(!s.n)grid[i]=null;}}}
 const chestInv=new Array(27).fill(null);chestInv[13]={id:'written_book',n:1};chestInv[3]={id:'stick',n:2};chestInv[22]={id:'missing',n:1};
 let page=0;
-const BOOK=["test world\n\nseed 1993, 40x40.\nspawn chunk only.\n4 pigs, 3 cows.\n\nchest and signs placed by hand for the walkthrough.",
-"tue\n\ntracking ok. some judder near trees, probably the leaves.\n\nblock with no texture at 33, 7. not in the palette. regenerated the world. still there.",
-"wed\n\nmob count on load: 7\nmob count after 10 min: 8\n\nchecked them all. couldn't tell which one was extra.",
-"thu\n\nT asked who was standing by the chest when he spawned in.\n\nhe was the only one logged in.",
-"fri\n\nT's recording from thursday cuts out at 4:12. audio keeps going.\n\nyou can hear walking. he's standing still in the video.",
-"shelving the VR build for now.\n\nleaving this world as it is. please don't load it in the headset."];
+const BOOK=["vr test world\n\nseed 1993, 40x40, spawn chunk only. 4 pigs 3 cows.\n\nmade the signs by hand so testers know where to stand :)\n\n-rk",
+"tue\n\ntracking is good! some judder near trees, blaming the leaves as usual.\n\nblock with no texture at 33,7. regenerated the world. still there. fun.",
+"wed\n\n7 mobs on load. 8 after ten minutes.\n\nwalked around and counted them by hand. all pigs and cows. no idea which one is new.",
+"thu\n\nT asked who was standing by the chest when he spawned in.\n\nhe was the only one on. checked the logs twice.",
+"fri\n\nT's recording cuts out at 4:12 but the audio keeps going.\n\nyou can hear walking. he isn't moving in the video. not funny anymore.",
+"shelving vr. told everyone it's the facebook thing.\n\nleaving this world alone. don't load it in the headset.\n\n-rk"];
 const guiDims=()=>gui==='book'?[192,192]:gui==='chest'?[176,167]:[176,166];
 const guiBg=()=>gui==='table'?TX.gui_table:gui==='chest'?TX.gui_chest:gui==='book'?TX.gui_book:TX.gui_inv;
 function guiSlots(){const L=[];const table=gui==='table';
@@ -566,7 +566,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr)t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');g2.fillText(t,96,22+i*22);});tx.needsUpdate=true;}};
   s.draw();g.position.set(x+.5,y,z+.5);g.rotation.y=Math.atan2(N/2-(x+.5),N/2-(z+.5));scene.add(g);signs.push(s);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.1.7','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.1.8','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -714,7 +714,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.1.7)\n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.1.8)\n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}
   updateMobs(dt);

@@ -42,3 +42,16 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 ## dev 0.6.1 notes
 - The overworld entity now walks: it picks a spot 4–11 blocks away (sideways or away from you, never toward you), walks there at a slow pace with leg/arm swing and quiet footsteps, then stands and looks around. It can do this while you watch. Stage 2 still sometimes does the seated "thumbstick glide" instead.
 - It shows up sooner: stage 1 starts at 3 min of play and the first appearance is about 1 min after that (faster at night). `?rk=1` still forces it.
+
+## dev 0.7.0 notes
+- Beds: 3 wool + 3 planks. Right-click a bed at night to sleep (it fails in daylight or with monsters within 8 blocks). The screen fades out, it becomes morning, and you wake next to the bed, which is now your respawn point. Beds work only in the overworld.
+- Third-night cutscene: the first time you sleep on the 3rd night or later (`ent.day >= 2`), it plays once instead of the normal fade:
+  - Your eyes close for a moment. Footsteps come closer.
+  - When your eyes open, the playback figure is standing at the foot of the bed, watching you, and its head slowly tilts.
+  - It puts its hands on the bed and climbs onto it, one hand at a time, never looking away from your face.
+  - It reaches for your face. Just before the hand touches, it's gone and the screen cuts to black.
+  - The night then skips like normal.
+  - Afterwards a hidden dev-notes line appears: "the test world only has one bed".
+  - Add `?bed=1` to the URL to play the cutscene on any sleep, even in daytime, for filming.
+- Sheep (drop 1 wool + 1–2 raw mutton). Pigs, cows and sheep spawn in daylight on grass out of view (up to 12). If there are no sheep, sheep come first. Zombies, skeletons and spiders still spawn in the dark.
+- Farming: break tall grass for seeds (20%). A hoe (2 material + 2 sticks) turns grass or dirt into farmland. Plant seeds on farmland. Wheat grows 8 stages in light 9+ (about 3 minutes in total). Ripe wheat drops wheat + 0–3 seeds. Bread = 3 wheat in a row (5 hunger). Achievements: Time to Farm!, Bake Bread.

@@ -631,8 +631,10 @@ function recTick(dt){recT-=dt;if(recT>0)return;recT=.1;let hy=yaw,hp=pitch,hr=0,
 const ent={play:0,seen:0,next:60};let ENT=null,blinkT=0;
 const RK=(()=>{const v=new URLSearchParams(location.search).get('rk');return v===null?-1:+v;})();if(RK>=0)ent.next=8;
 const entStage=()=>RK>=0?RK:ent.play<180?0:ent.play<900?1:ent.play<1800?2:3;
-const entMatP=entMat(TX.steve);
-function makePlayerModel(){const m=entMatP,g=new T.Group(),root=new T.Group();g.add(root);
+const entMatP=entMat(TX.steve),entMatE=entMat(TX.steve_missing);entMatE.emissiveMap=entMatE.map;
+// the entity glows a little in the dark so it never fully disappears into it
+function entGlow(floor=.3){const c=entMatE.color,b=Math.max(c.r,c.g,c.b);entMatE.emissive.setScalar(Math.max(0,floor-b*.6));}
+function makePlayerModel(m=entMatP){const g=new T.Group(),root=new T.Group();g.add(root);
   root.add(part(mcBox(8,12,4,16,16,64,64),m,0,18,0));const legs=[];for(const[s,u,v]of[[1,0,16],[-1,16,48]]){const p=new T.Group();p.position.set(s*2/16,12/16,0);const l=new T.Mesh(mcBox(4,12,4,u,v,64,64),m);l.position.y=-6/16;p.add(l);root.add(p);legs.push(p);}
   const neck=new T.Group();neck.position.set(0,24/16,0);neck.rotation.order='YXZ';neck.add(part(mcBox(8,8,8,0,0,64,64),m,0,4,0));root.add(neck);
   const arms=[];for(const s of[1,-1]){const p=new T.Group();p.position.set(s*6/16,22/16,0);const a=new T.Mesh(mcBox(4,12,4,s>0?40:32,s>0?16:48,64,64),m);a.position.y=-4/16;p.add(a);root.add(p);arms.push(p);}
@@ -650,7 +652,7 @@ function spawnEnt(st){const{o,d}=camInfo();const fy=Math.atan2(-d.x,-d.z);let sp
     else if(x<0||z<0||x>=N||z>=N){if(st<2)continue;y=H(Math.floor(x),Math.floor(z))+1;}
     else{y=top(x,z);if(y<1||world.has(key(Math.floor(x),y,Math.floor(z))))continue;}
     if(!inView(x,y+1,z))spot=[x,y,z];}
-  if(!spot)return;const mdl=makePlayerModel();scene.add(mdl.g);
+  if(!spot)return;const mdl=makePlayerModel(entMatE);scene.add(mdl.g);
   ENT={...mdl,x:spot[0],y:spot[1],z:spot[2],yaw:Math.atan2(spot[0]-pos.x,spot[2]-pos.z)+(Math.random()-.5)*1.2,st,rep,age:0,seenT:0,unseen:0,was:false,
     gy:0,gp:-.15,gr:0,ty:0,tp:-.15,vy:0,vp:0,look:1+Math.random()*2,evt:null,evtT:6+Math.random()*8,t:Math.random()*100,glide:null,lookedBack:false};
   try{mus.pause();}catch(e){}musT=Math.max(musT,120);}
@@ -707,9 +709,9 @@ function entTick(dt){if(blinkT>0){blinkT-=dt;if(blinkT<=0)$('blk').hidden=true;}
       if(E.wv>.2&&!E.evt){hz+=(i?sw:-sw)*.35;hy-=.05;}
       if(E.evt==='adjust'&&i===0){hx=.24;hy=1.72;hz=-.02;}if(E.evt==='hands'){hy=1.08;hz=-.4;hx=s*.16;}}
     _hv.set(hx-p.position.x,hy-p.position.y,hz-p.position.z).normalize();p.quaternion.setFromUnitVectors(_dn,_hv);});
-  lightCol(E.x,E.y+1.5,E.z,entMatP.color);E.g.position.set(E.x,E.y,E.z);E.g.rotation.y=E.yaw;}
+  lightCol(E.x,E.y+1.5,E.z,entMatE.color);entGlow();E.g.position.set(E.x,E.y,E.z);E.g.rotation.y=E.yaw;}
 function entOnLoad(){if(dim!=='over'||entStage()<2||Math.random()>.4||ENT)return;const x=chestPos[0]+.5+1,z=chestPos[2]+.5;if(inView(x,chestPos[1]+1,z))return;
-  const mdl=makePlayerModel();scene.add(mdl.g);ENT={...mdl,x,y:chestPos[1],z,yaw:Math.atan2(x-N/2,z-N/2),st:2,rep:null,age:0,seenT:0,unseen:0,was:false,gy:0,gp:-.5,gr:0,ty:0,tp:-.5,vy:0,vp:0,look:3,evt:null,evtT:4,t:0,glide:null,lookedBack:false};}
+  const mdl=makePlayerModel(entMatE);scene.add(mdl.g);ENT={...mdl,x,y:chestPos[1],z,yaw:Math.atan2(x-N/2,z-N/2),st:2,rep:null,age:0,seenT:0,unseen:0,was:false,gy:0,gp:-.5,gr:0,ty:0,tp:-.5,vy:0,vp:0,look:3,evt:null,evtT:4,t:0,glide:null,lookedBack:false};}
 // cave ambience
 let caveT=40;
 function caveTick(dt){caveT-=dt;if(caveT>0)return;caveT=50+Math.random()*120;const{o}=camInfo();if(effL(o.x,o.y,o.z)>6)return;play('ambient/cave/cave'+rn(13),.6,1,new T.Vector3(o.x+(Math.random()-.5)*12,o.y-3,o.z+(Math.random()-.5)*12));}
@@ -780,7 +782,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.0','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.1','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -830,7 +832,7 @@ function genNether(){world.clear();plants.clear();fillCube('netherrack',24,30);
   ES=new T.Vector3(14.6,32,23.5);}
 const netherInv=new Array(27).fill(null);netherInv[13]={id:'ender_pearl',n:6};netherInv[11]={id:'quartz',n:3};
 function endScene(){figs.length=0;
-  for(let i=0;i<7;i++){const x=CC-3+i,z=C1;const mdl=makePlayerModel();mdl.g.position.set(x+.5,31,z+.5);mdl.g.rotation.y=Math.PI;scene.add(mdl.g);endDeco.push(mdl.g);
+  for(let i=0;i<7;i++){const x=CC-3+i,z=C1;const mdl=makePlayerModel(i===4?entMatE:entMatP);mdl.g.position.set(x+.5,31,z+.5);mdl.g.rotation.y=Math.PI;scene.add(mdl.g);endDeco.push(mdl.g);
     figs.push({...mdl,x:x+.5,y:31,z:z+.5,yaw:Math.PI,t:i*13.7,rec7:i===4,turned:false,gone:false,seen:false,unseen:0});}
   const p=[CC,31,C1-3];world.set(key(...p),'chest');CHESTS.set(key(...p),{inv:endInv,pos:p,dim:'end'});const g=chestModel(p);g.rotation.y=Math.PI;endDeco.push(g);
   if(!dragonDead){dragon=addMob('dragon',CC+.5,31,CC+.5);dragon.yaw=Math.PI;}
@@ -873,11 +875,11 @@ function figTick(dt){if(dim!=='end')return;for(const f of figs){if(f.gone)contin
     if(lookP){gy=wrapA(Math.atan2(f.x-pos.x,f.z-pos.z)-f.yaw)*.6;gp=Math.atan2(pos.y+1.6-(f.y+1.6),Math.max(1,dist));}
     f.neck.rotation.set(gp+Math.sin(t*1.07+2)*.01,gy+Math.sin(t*1.31)*.012+Math.sin(t*2.93+1)*.007,Math.sin(t*.23)*.04);f.neck.position.y=24/16+Math.sin(t*1.6)*.005;
     f.arms.forEach((p,i)=>{const s=i?-1:1;_hv.set(s*.27+Math.sin(t*.7+i*2)*.02-p.position.x,.86+Math.sin(t*.9+i)*.015-p.position.y,-.32+Math.sin(t*.5+i*3)*.02-p.position.z).normalize();p.quaternion.setFromUnitVectors(_dn,_hv);});}
-  if(figs.length)lightCol(figs[0].x,figs[0].y+1.5,figs[0].z,entMatP.color);}
+  if(figs.length){lightCol(figs[0].x,figs[0].y+1.5,figs[0].z,entMatP.color);entMatE.color.copy(entMatP.color);entGlow();}}
 // footsteps behind you when you stand still (stage 2+)
 let stillT=0,lastPX=0,lastPZ=0,stepsT=200;
 // beds + sleeping. on the third night (or later, once) someone else wants the bed.
-let sleep=null;const BEDF=new URLSearchParams(location.search).has('bed'),_Y=new T.Vector3(0,1,0),_sw=new T.Vector3(),_sq=new T.Quaternion(),_st=new T.Vector3();
+const _eu=new T.Euler();let sleep=null;const BEDF=new URLSearchParams(location.search).has('bed'),_Y=new T.Vector3(0,1,0),_sw=new T.Vector3(),_sq=new T.Quaternion(),_st=new T.Vector3();
 const fadeM=new T.Mesh(new T.SphereGeometry(.2,8,6),new T.MeshBasicMaterial({color:0,side:T.BackSide,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));fadeM.renderOrder=21;fadeM.visible=false;camera.add(fadeM);
 function setFade(v){fadeM.material.opacity=Math.max(0,Math.min(1,v));fadeM.visible=v>.001;}
 function trySleep(r){if(sleep||dead||gui)return;const k=key(r.x,r.y,r.z),bt=world.get(k),[dx,dz]=BDIR[facing.get(k)||0];let hx=r.x,hz=r.z;if(bt==='bed_foot'){hx+=dx;hz+=dz;}
@@ -891,12 +893,12 @@ function beginSleep(hx,y,hz,dx,dz,cut,preview){const r={y};
   removeEnt(false);closeGui();mining=false;mine=null;crack.visible=false;outline.visible=false;handRoot.visible=false;armL.visible=false;$('hud').style.display='none';hudMesh.visible=false;vy=0;
   try{mus.pause();}catch(e){}musT=Math.max(musT,90);play('step/cloth'+rn(4),.5);}
 function sleepCam(){const s=sleep;yaw=s.yaw;rig.rotation.y=s.yaw;
-  if(xrOn){_sw.copy(camera.position).applyAxisAngle(_Y,s.yaw);rig.position.copy(s.eye).sub(_sw);}else{rig.position.copy(s.eye);camera.position.set(0,0,0);camera.rotation.set(s.pc??.05,0,0);}}
+  if(xrOn){if(s.ry===undefined){_eu.setFromQuaternion(camera.quaternion,'YXZ');s.ry=s.yaw-_eu.y;}rig.rotation.y=s.ry;_sw.copy(camera.position).applyAxisAngle(_Y,s.ry);rig.position.copy(s.eye).sub(_sw);}else{rig.position.copy(s.eye);camera.position.set(0,0,0);camera.rotation.set(s.pc??.05,0,0);}}
 function skipNight(){dayT=.02;ent.day=(ent.day||0)+1;}
 function wake(){const s=sleep;sleep=null;setFade(0);if(s.fig)scene.remove(s.fig.g);let best=null;
   for(const[cx,cz]of[[s.x,s.z],[s.x-s.dx,s.z-s.dz]]){for(const[ox,oz]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=cx+ox,z=cz+oz;if(x<0||z<0||x>=N||z>=N)continue;
     if(!has(x,s.y,z)&&!has(x,s.y+1,z)&&has(x,s.y-1,z)){best=[x,z];break;}}if(best)break;}
-  if(best)pos.set(best[0]+.5,s.y,best[1]+.5);else pos.set(s.x+.5,s.y+1,s.z+.5);if(!s.preview)spawn.copy(pos);vy=0;fallTop=null;yaw=s.yaw;pitch=0;
+  if(best)pos.set(best[0]+.5,s.y,best[1]+.5);else pos.set(s.x+.5,s.y+1,s.z+.5);if(!s.preview)spawn.copy(pos);vy=0;fallTop=null;yaw=s.ry??s.yaw;pitch=0;
   handRoot.visible=true;armL.visible=xrOn;$('hud').style.display='';hudMesh.visible=xrOn;if(s.preview)return;if(s.cut){ent.bed=1;nxUpdate();}saveGame();}
 function sleepTick(dt){const s=sleep;if(!s)return;s.t+=dt;
   if(!s.cut){setFade(s.t<.8?0:s.t<2.6?(s.t-.8)/1.8:s.t<3.4?1:1-(s.t-3.4)/1.2);if(s.t>=2.8&&!s.done){s.done=true;if(!s.preview)skipNight();}if(s.t>=4.6)wake();return;}
@@ -911,7 +913,7 @@ function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz
   if(t>2.4&&s.snd===0){s.snd=1;const g=world.get(key(Math.floor(fx-s.dx*1.5),s.y-1,Math.floor(fz-s.dz*1.5)))||'grass',m=matOf(g);play('step/'+m+rn(STEPN[m]),.35,1,P(-1.6,0,s.y));}
   if(t>2.95&&s.snd===1){s.snd=2;const g=world.get(key(Math.floor(fx-s.dx*.6),s.y-1,Math.floor(fz-s.dz*.6)))||'grass',m=matOf(g);play('step/'+m+rn(STEPN[m]),.3,1,P(-.7,0,s.y));}
   if(t<3)return;
-  if(!s.fig){s.fig=makePlayerModel();scene.add(s.fig.g);s.fig.g.rotation.y=Math.atan2(-s.dx,-s.dz);}
+  if(!s.fig){s.fig=makePlayerModel(entMatE);scene.add(s.fig.g);s.fig.g.rotation.y=Math.atan2(-s.dx,-s.dz);}
   const F=s.fig;let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const a=CK[i],b=CK[i+1],u=ss(Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])))),L=(j)=>a[j]+(b[j]-a[j])*u;
   const hp=L(1),hh=L(2)+Math.sin(t*1.9)*.006,lean=L(3),hip=P(hp,0,s.y);
   F.g.position.set(hip.x,s.y,hip.z);F.root.rotation.x=-lean;F.root.position.set(Math.sin(t*.4)*.008,hh-.75*Math.cos(lean),.75*Math.sin(lean));F.g.updateMatrixWorld(true);
@@ -938,7 +940,7 @@ function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz
   if(!s.fig)return;
   F.legs.forEach((lp,k)=>{const back=Math.min(1,lean/1.2),d=new T.Vector3(0,-1,0).addScaledVector(fwd,-back*.9).addScaledVector(lat,(k?-1:1)*.06).normalize();lp.quaternion.setFromUnitVectors(_dn,d.applyQuaternion(_sq));});
   F.neck.getWorldPosition(_sw);_sw.y+=.25;const want=Math.max(.05,Math.min(.95,Math.atan2(_sw.y-s.eye.y,Math.hypot(_sw.x-s.eye.x,_sw.z-s.eye.z))-.12));s.pc=(s.pc??.05)+(want-(s.pc??.05))*Math.min(1,dt*1.2);
-  lightCol(hip.x,s.y+1,hip.z,entMatP.color);}
+  lightCol(hip.x,s.y+1,hip.z,entMatE.color);entGlow(.45);}
 // day 1: something says it once, close to one ear
 function playEar(p,side,vol){const a=actx;if(!a)return;loadS(p).then(buf=>{if(!buf)return;const s=a.createBufferSource();s.buffer=buf;const g=a.createGain();g.gain.value=vol*(window.__sfx??1);s.connect(g);
   if(a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=side;g.connect(pn);pn.connect(a.destination);}else g.connect(a.destination);s.start();});}
@@ -954,7 +956,7 @@ function genRoom(){world.clear();plants.clear();const x0=14,x1=24,z0=14,z1=24,fy
   world.set(key(23,fy+1,15),'crafting_table');ES=new T.Vector3(19.5,fy+1,22.5);}
 function csRoom(){if(dim==='room')return;if(sleep)return;if(dim==='over')back=pos.clone();goDim('room');}
 function csBed(cut){if(sleep)return;csRoom();removeEnt(false);beginSleep(19,31,18,0,-1,cut,true);}
-function csEnt(walk){if(sleep)return;csRoom();removeEnt(false);const x=16.5,z=15.5,mdl=makePlayerModel();scene.add(mdl.g);
+function csEnt(walk){if(sleep)return;csRoom();removeEnt(false);const x=16.5,z=15.5,mdl=makePlayerModel(entMatE);scene.add(mdl.g);
   ENT={...mdl,x,y:31,z,yaw:Math.atan2(x-pos.x,z-pos.z),st:2,rep:null,age:0,seenT:0,unseen:0,was:false,gy:0,gp:-.15,gr:0,ty:0,tp:-.15,vy:0,vp:0,look:1.5,evt:null,evtT:5,t:Math.random()*100,glide:null,lookedBack:false,preview:true};
   if(walk)ENT.walkTo={x:22.5,z:15.8,v:0,stuck:0};}
 function csGlitch(){if(sleep)return;csRoom();const m=addMob('glitch',16.5,31,16.5);m.life=2.5;m.tyaw=-Math.PI/2;}
@@ -1193,7 +1195,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.0)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.1)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

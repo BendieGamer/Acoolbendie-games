@@ -89,4 +89,14 @@ for n,f in [('bed','bed'),('wheat','wheat'),('wheat_seeds','seeds_wheat'),('brea
     out['i_'+n]=b64(Image.open(f'{T}/items/{f}.png').convert('RGBA'))
 out['sheep']=b64(E('sheep/sheep'));out['sheep_fur']=b64(E('sheep/sheep_fur'))
 e=tintc(egg,0xE7E7E7);e.alpha_composite(tintc(ov,0xFFB5B5));out['i_egg_sheep']=b64(e)
+# the entity: steve with the missing texture over it, features still faintly there
+sv=E('steve').copy();px=sv.load()
+for y in range(sv.height):
+    for x in range(sv.width):
+        r,g,b,a=px[x,y]
+        if a==0: continue
+        L=(0.3*r+0.59*g+0.11*b)/255
+        v=.2+1.15*L if ((x+2)//4+(y+2)//4)%2==0 else -.12+.75*L
+        v=max(0,min(1,v));px[x,y]=(int(248*v),0,int(248*v),a)
+out['steve_missing']=b64(sv)
 print('const TX=' + json.dumps(out) + ';')

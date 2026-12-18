@@ -22,3 +22,11 @@ cd src
 - Hostile mobs now also spawn in dark caves (light 7 or less), day or night.
 - The entity ("playback"): starts after 5 min of play time (saved with the world). 5–15 min: far, still, foggy. 15–30 min: closer, sometimes glides like a stick-locomotion VR player, looks back if you stare. 30+ min: can replay the player's own recorded movement from earlier in the session. It vanishes when you look away, or with a short black frame if you get close.
 - Testing: add `?rk=1`, `?rk=2` or `?rk=3` to the URL to force a stage (first appearance after ~8s). `?rk=0` disables it.
+
+## dev 0.5.0 notes
+- Progression: wood → stone → iron (furnace) → iron pickaxe for gold/diamond/redstone → endermen drop ender pearls → eye of ender = pearl + redstone (no nether in this build) → portal room → the End.
+- Portal room: stone-brick room at x 9, y 8, z 31 (deep under the hill). 8 of 12 frames start with eyes, so 4 eyes are needed. The room's chest has redstone, torches and the "portal room" book. The spawn chest book now points there, and the scrambled sign sometimes flashes "9 8 31".
+- The End: end-stone island, obsidian pillars, an open exit portal back to spawn, endermen, no dragon. At the south edge are seven playback models facing the void; rec_07 turns to face you when you're not looking and is gone if you walk up to it and look away. The chest behind them holds the "rec" book (rec_07's length is the player's play time + 1 hour).
+- Endermen: look at the head to anger them; they teleport, hit for 2.5 hearts, always drop 1 pearl. Rare at night/in caves in the overworld, common in the End.
+- Footsteps: from 15 min of play, standing still sometimes plays a few footsteps approaching from behind.
+- Saving works in the End (`dim` in the save). Dying in the End respawns at overworld spawn.

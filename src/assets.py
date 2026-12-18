@@ -72,4 +72,9 @@ out['gui_furnace']=b64(fu.crop((0,0,176,166)));out['fur_flame']=b64(fu.crop((176
 out['torch']=b64(B('torch_on'));out['i_torch']=out['torch']
 for n in ['iron_ingot','gold_ingot','iron_pickaxe','iron_axe','iron_shovel','iron_sword','diamond_pickaxe','diamond_axe','diamond_shovel','diamond_sword','porkchop_cooked','beef_cooked']:
     out['i_'+n]=b64(Image.open(f'{T}/items/{n}.png').convert('RGBA'))
+out['enderman']=b64(E('enderman/enderman'));out['enderman_eyes']=b64(E('enderman/enderman_eyes'))
+for n in ['ender_pearl','ender_eye']: out['i_'+n]=b64(Image.open(f'{T}/items/{n}.png').convert('RGBA'))
+for n in ['endframe_top','endframe_side','end_stone','obsidian','stonebrick','stonebrick_mossy','stonebrick_cracked']: out[n]=b64(B(n))
+ft=B('endframe_top');ft.alpha_composite(B('endframe_eye').crop((4,0,12,8)),(4,4));out['endframe_top_eye']=b64(ft)
+out['end_portal']=b64(E('end_portal'));out['end_sky']=b64(Image.open(f'{T}/environment/end_sky.png').convert('RGBA'))
 print('const TX=' + json.dumps(out) + ';')

@@ -23,12 +23,12 @@
   <div class="splash">Now in VR!</div>
   <div class="sub">internal test build · not for distribution</div>
   <button class="btn" id="bPlay" disabled>Loading…</button>
-  <button class="btn" id="bMode">Game Mode: Survival</button>
+  <button class="btn" id="bMode" hidden>Game Mode: Survival</button>
   <button class="btn" id="bXR">Enter VR (Oculus)</button>
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.7.0)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.0)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -121,6 +121,10 @@ Rift DK1 only. Do not share builds outside the team.
 - sheep, wheat, bread, hoes
 - animals spawn during the day
 
+<b>dev 0.2.5</b>
+- world list (create / rename / delete). seed is fixed
+- removed the mic test from rec/
+
 <b>known issues</b>
 - sign at spawn rewrites itself
 - player list says 2 in singleplayer
@@ -135,6 +139,21 @@ Rift DK1 only. Do not share builds outside the team.
   </div>
   <button class="btn" id="bNotesDone">Done</button>
 </div>
+<div id="worlds" class="scr" hidden>
+  <h2 class="sh">Select World</h2>
+  <div class="notes" id="wList"></div>
+  <div class="row"><button class="btn" id="bWPlay">Play Selected World</button><button class="btn" id="bWVR">Play in VR</button></div>
+  <div class="row"><button class="btn" id="bWNew">Create New</button><button class="btn" id="bWRen">Rename</button><button class="btn" id="bWDel">Delete</button></div>
+  <button class="btn" id="bWCancel">Cancel</button>
+</div>
+<div id="wcreate" class="scr" hidden>
+  <h2 class="sh" id="wcTitle">Create New World</h2>
+  <div class="wlab">World Name</div><input id="wName" maxlength="32" autocomplete="off" spellcheck="false">
+  <button class="btn" id="bWMode">Game Mode: Survival</button>
+  <div class="wlab" id="wSeed">Seed: 1993 (fixed in this build)</div>
+  <div class="row"><button class="btn" id="bWCre">Create New World</button><button class="btn" id="bWCCancel">Cancel</button></div>
+</div>
+<div id="csp" hidden><b>cutscenes</b></div>
 <div id="achs" class="scr" hidden>
   <h2 class="sh">Achievements</h2>
   <div class="notes" id="achList"></div>

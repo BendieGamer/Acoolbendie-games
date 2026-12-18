@@ -79,5 +79,12 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
 #nfx{position:fixed;inset:0;background:#6a1fb0;opacity:0;pointer-events:none;z-index:2;transition:opacity .2s}
 #achs{background:rgba(16,16,16,.75);z-index:3}
 .arow{display:flex;gap:10px;align-items:center;padding:4px 0}.arow img{width:32px;height:32px}.arow b{display:block;color:#ffffa0;font-weight:400}.arow span{color:#aaa}.arow.locked{opacity:.45}
+#worlds,#wcreate{background:rgba(16,16,16,.75);z-index:3}
+#worlds .row .btn,#wcreate .row .btn{font-size:18px;white-space:nowrap}
+.wrow{padding:4px 8px;border:2px solid transparent;cursor:pointer;text-align:left}.wrow.sel{border-color:#808080;background:rgba(0,0,0,.55)}.wrow b{display:block;color:#fff;font-weight:400}.wrow span{display:block;color:#808080}
+#wName{width:min(400px,calc(100vw - 32px));box-sizing:border-box;background:#000;border:2px solid #a0a0a0;color:#e0e0e0;font:inherit;font-size:22px;padding:6px 8px;outline:0}
+.wlab{width:min(400px,calc(100vw - 32px));color:#a0a0a0;text-align:left}
+#csp{position:fixed;top:120px;left:8px;z-index:4;display:flex;flex-direction:column;gap:4px;background:rgba(0,0,0,.55);padding:8px;color:#e0e0e0;font-size:16px}
+#csp b{font-weight:400;color:#ffffa0}#csp button{font:inherit;font-size:16px;background:#555;color:#e0e0e0;border:2px solid #000;padding:3px 8px;text-align:left;cursor:pointer}#csp button:hover{color:#ffffa0}
 [hidden]{display:none!important}
 </style>

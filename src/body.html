@@ -28,7 +28,7 @@
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.5.0)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.6.0)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -105,7 +105,12 @@ Rift DK1 only. Do not share builds outside the team.
 <b>dev 0.2.1</b>
 - the end (test): island, endermen, portal room
 - no dragon yet
-- no nether yet either, so eyes of ender are pearl + redstone
+
+<b>dev 0.2.2</b>
+- nether + end cut down to one chunk each so they load on the DK1
+- nether: blaze spawner, eyes are pearl + blaze powder now
+- dragon is a placeholder. t-pose, no AI, dies in one hit
+- achievements
 
 <b>known issues</b>
 - sign at spawn rewrites itself
@@ -114,15 +119,23 @@ Rift DK1 only. Do not share builds outside the team.
 - footsteps in singleplayer again
 - one playback model in the end faces the wrong way
 <span id="nx" hidden>- playback sometimes starts with no file loaded
+</span><span id="nx2" hidden>- there's an achievement in the list that nobody added
 </span>
 
   </div>
   <button class="btn" id="bNotesDone">Done</button>
 </div>
+<div id="achs" class="scr" hidden>
+  <h2 class="sh">Achievements</h2>
+  <div class="notes" id="achList"></div>
+  <button class="btn" id="bAchDone">Done</button>
+</div>
+<div id="nfx"></div>
 <div id="pause" class="scr" hidden>
   <h2>Game menu</h2>
   <button class="btn" id="bBack">Back to Game</button>
   <button class="btn" id="bOpt2">Options...</button>
+  <button class="btn" id="bAch">Achievements</button>
   <button class="btn" id="bVR2">Headset view: Off</button>
   <button class="btn" id="bQuit">Save and Quit to Title</button>
 </div>

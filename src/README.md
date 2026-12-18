@@ -30,3 +30,11 @@ cd src
 - Endermen: look at the head to anger them; they teleport, hit for 2.5 hearts, always drop 1 pearl. Rare at night/in caves in the overworld, common in the End.
 - Footsteps: from 15 min of play, standing still sometimes plays a few footsteps approaching from behind.
 - Saving works in the End (`dim` in the save). Dying in the End respawns at overworld spawn.
+
+## dev 0.6.0 notes
+Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the End is no longer an island.
+- Progression: … → iron pickaxe → endermen drop pearls → flint & steel (portal-room chest) lights the obsidian frame in the portal room → the Nether → blaze rods → blaze powder → eye of ender = pearl + blaze powder → fill the 4 empty frames → the End.
+- The Nether: one 16x16 chunk (netherrack cube, x/z 12–27, y 24–30). It has a lava pool, glowstone, quartz, soul sand, a nether-brick platform with a blaze spawner (up to 3 blazes while you're within 16 blocks) and a chest with 6 ender pearls and quartz. The return portal is already lit. Standing in a nether portal for 2.5s takes you through.
+- The End: one 16x16 end-stone chunk, no pillars. The dragon is a T-posed placeholder model with no AI and one hit to kill. Killing it builds the exit portal with the egg on top after 2.5s. The seven playback models, rec_07 and the rec book chest are still there.
+- Achievements (1.8 style, Pause → Achievements, toast top-right, and a plane in VR): Taking Inventory through The End. There's also a hidden one with a blank name and a missing-texture icon, granted when the entity vanishes. It unhides a dev-notes line.
+- Blazes fire 3 fireballs (2 hearts each) every ~3.5s. Standing in lava does 2 hearts every 0.5s.

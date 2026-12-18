@@ -1,0 +1,76 @@
+<title>MCVR dev build</title>
+<meta name="claude:search" content="A playable blocky 3D world mockup styled as a lost 2014 VR prototype build, with a pixel-art title menu, a nine-slot hotbar, block breaking and placing, and a dusk sky with fog. Walk with WASD, look with the mouse, and toggle a side-by-side headset view. Resembles an early voxel sandbox game test build.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
+<style>
+:root{color-scheme:dark;--s:3}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;color:#fff;font-family:VT323,ui-monospace,monospace;user-select:none;-webkit-user-select:none;touch-action:none}
+*{box-sizing:border-box}
+img,canvas{image-rendering:pixelated}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#menu{background-size:64px 64px}
+#menu::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4)}
+#menu>*{position:relative}
+h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.9;letter-spacing:4px;color:#d8d8d8;text-shadow:0 6px 0 #555,0 10px 0 #222}
+.sub{color:#aaa;font-size:22px;margin-bottom:26px}
+.splash{position:absolute;color:#ff0;font-size:26px;text-shadow:3px 3px 0 #3f3f00;transform:translate(150px,-150px) rotate(-20deg);animation:pulse .5s ease-in-out infinite alternate;white-space:nowrap}
+@media(max-width:600px){.splash{transform:translate(70px,-120px) rotate(-20deg);font-size:20px}}
+@keyframes pulse{to{scale:1.08}}
+@media(prefers-reduced-motion:reduce){.splash{animation:none}}
+.btn{display:flex;align-items:center;justify-content:center;width:min(400px,calc(100vw - 32px));aspect-ratio:10/1;min-height:40px;background:center/100% 100% no-repeat;border:0;color:#e0e0e0;font:inherit;font-size:24px;text-shadow:2px 2px 0 #3f3f3f;cursor:pointer;padding:0}
+.btn:hover:not(:disabled),.btn:focus-visible{color:#ffffa0;outline:0}
+.btn:disabled{color:#a0a0a0;cursor:default}
+.row{display:flex;gap:8px;width:min(400px,calc(100vw - 32px))}.row .btn{width:auto;flex:1;aspect-ratio:auto;height:40px}
+.foot{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;justify-content:space-between;font-size:20px;color:#ddd;text-shadow:2px 2px 0 #3f3f3f;gap:12px;flex-wrap:wrap}
+#pause{background:rgba(16,16,16,.6)}
+#pause h2{font-weight:400;font-size:32px;margin:0 0 20px;text-shadow:2px 2px 0 #3f3f3f}
+#hud{position:fixed;inset:0;pointer-events:none}
+#dbg{position:absolute;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));font-size:20px;line-height:1.05;text-shadow:2px 2px 0 #3f3f3f;color:#e0e0e0}
+.ch{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;mix-blend-mode:difference}
+#hb{position:absolute;bottom:max(4px,env(safe-area-inset-bottom));left:50%;width:calc(182px*var(--s));height:calc(22px*var(--s));transform:translateX(-50%);pointer-events:auto}
+#hb>img{position:absolute;inset:0;width:100%;height:100%}
+#sel{position:absolute;width:calc(24px*var(--s))!important;height:calc(24px*var(--s))!important;top:calc(-1px*var(--s))!important;inset:auto;transition:left .05s}
+.slot{position:absolute;top:calc(3px*var(--s));width:calc(16px*var(--s));height:calc(16px*var(--s))}
+.slot canvas{width:100%;height:100%}
+#name{position:absolute;left:0;right:0;bottom:calc(22px*var(--s) + 22px + env(safe-area-inset-bottom));text-align:center;font-size:26px;text-shadow:2px 2px 0 #3f3f3f;opacity:0;transition:opacity .4s}
+#vig{position:absolute;inset:0;display:none}
+.vr #vig{display:block}
+#vig::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#000}
+#vig::before,#vig b{content:"";position:absolute;top:0;bottom:0;width:50%;background:radial-gradient(ellipse 52% 50% at 50% 50%,transparent 80%,#000 100%)}
+#vig::before{left:0}#vig b{right:0}
+#chA{left:50%}#chL,#chR{display:none}.vr #chA{display:none}.vr #chL,.vr #chR{display:block}#chL{left:25%}#chR{left:75%}
+#touch{display:none}.touch #touch{display:block}
+#stick{position:absolute;left:max(24px,env(safe-area-inset-left));bottom:calc(22px*var(--s) + 40px);width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);pointer-events:auto}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tb{position:absolute;right:max(20px,env(safe-area-inset-right));width:72px;height:44px;background:rgba(0,0,0,.45);border:2px solid #aaa;color:#fff;font:inherit;font-size:22px;pointer-events:auto}
+.cnt{position:absolute;top:calc(10px*var(--s));width:calc(17px*var(--s));text-align:right;font-size:calc(9px*var(--s));line-height:1;color:#fff;text-shadow:calc(1px*var(--s)) calc(1px*var(--s)) 0 #3f3f3f;pointer-events:none}
+#hp{position:absolute;bottom:calc(22px*var(--s) + 6px + env(safe-area-inset-bottom));left:50%;margin-left:calc(-91px*var(--s));width:calc(80px*var(--s));height:calc(9px*var(--s))}
+.hrt{position:absolute;width:calc(9px*var(--s));height:calc(9px*var(--s))}.hrt img{position:absolute;inset:0;width:100%;height:100%}
+#food{position:absolute;bottom:calc(22px*var(--s) + 6px + env(safe-area-inset-bottom));left:50%;margin-left:calc(11px*var(--s));width:calc(80px*var(--s));height:calc(9px*var(--s))}
+#flash{position:absolute;inset:0;background:#c00;opacity:0;transition:opacity .2s}
+#dead{background:rgba(120,0,0,.55);z-index:5}
+#gui{background:rgba(0,0,0,.55);z-index:4}
+#gwin{position:relative;width:calc(176px*var(--g));height:calc(166px*var(--g));flex:none}
+#gbg{position:absolute;inset:0;width:100%;height:100%}
+#gtitle{position:absolute;left:calc(86px*var(--g));top:calc(4px*var(--g));font-size:calc(9px*var(--g));color:#404040;line-height:1;display:none}
+.gs{position:absolute;width:calc(16px*var(--g));height:calc(16px*var(--g));cursor:pointer}
+.gs:hover{background:rgba(255,255,255,.45)}
+.gs img,#gcur img{position:absolute;inset:0;width:100%;height:100%}
+.gc{position:absolute;right:calc(-1px*var(--g));bottom:calc(-1px*var(--g));font-size:calc(9px*var(--g));line-height:1;color:#fff;text-shadow:calc(1px*var(--g)) calc(1px*var(--g)) 0 #3f3f3f;pointer-events:none}
+#gcur{position:fixed;pointer-events:none;z-index:6}#gcur .gs{left:calc(-8px*var(--g));top:calc(-8px*var(--g))}
+.slot img{position:absolute;inset:0;width:100%;height:100%}
+.btext{position:absolute;left:calc(36px*var(--g));top:calc(30px*var(--g));width:calc(116px*var(--g));font-size:calc(10px*var(--g));line-height:1;color:#000;white-space:pre-wrap}
+.bcv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.bpage{position:absolute;right:calc(36px*var(--g));top:calc(16px*var(--g));font-size:calc(9px*var(--g));color:#000}
+.bnav{position:absolute;top:calc(156px*var(--g));width:calc(23px*var(--g));height:calc(13px*var(--g));background:center/100% 100% no-repeat;image-rendering:pixelated;cursor:pointer}
+.sh{font-weight:400;font-size:32px;margin:0 0 14px;text-shadow:2px 2px 0 #3f3f3f}
+#opts,#notes{background:rgba(16,16,16,.75);z-index:3}
+#optList{display:grid;gap:10px}
+.sl{position:relative}.sl input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.notes{width:min(560px,calc(100vw - 32px));max-height:55vh;overflow:auto;background:rgba(0,0,0,.6);border:2px solid #555;padding:12px 16px;font-size:20px;line-height:1.15;white-space:pre-wrap;color:#ddd;text-shadow:1px 1px 0 #222}
+.notes b{color:#ffffa0;font-weight:400}
+#gtip{position:fixed;z-index:7;pointer-events:none;background:rgba(16,0,16,.94);border:2px solid #28007f;outline:2px solid rgba(16,0,16,.94);color:#fff;font-size:20px;padding:0 6px;text-shadow:2px 2px 0 #3f3f3f;white-space:nowrap}
+#toast{position:fixed;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));font-size:22px;color:#ffffa0;text-shadow:2px 2px 0 #3f3f3f;opacity:0;transition:opacity .4s;pointer-events:none;z-index:8}
+[hidden]{display:none!important}
+</style>

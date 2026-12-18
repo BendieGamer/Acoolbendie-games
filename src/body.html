@@ -1,0 +1,100 @@
+<canvas id="c"></canvas>
+<div id="toast"></div>
+<div id="hud" hidden>
+  <div id="dbg"></div>
+  <img class="ch" id="chA" alt=""><img class="ch" id="chL" alt=""><img class="ch" id="chR" alt="">
+  <div id="vig"><b></b></div>
+  <div id="name"></div>
+  <div id="hp"></div><div id="food"></div>
+  <div id="flash"></div>
+  <div id="hb"><img id="hbimg" alt=""><img id="sel" alt=""></div>
+  <div id="touch">
+    <div id="stick"><div id="knob"></div></div>
+    <button class="tb" id="tJump" style="bottom:calc(22px*var(--s) + 150px)">Jump</button>
+    <button class="tb" id="tBreak" style="bottom:calc(22px*var(--s) + 96px)">Break</button>
+    <button class="tb" id="tInv" style="bottom:calc(22px*var(--s) + 204px)">Inv</button>
+    <button class="tb" id="tPlace" style="bottom:calc(22px*var(--s) + 42px)">Place</button>
+  </div>
+</div>
+<div id="menu" class="scr">
+  <h1>MCVR</h1>
+  <div class="splash">Now in VR!</div>
+  <div class="sub">internal test build · not for distribution</div>
+  <button class="btn" id="bPlay" disabled>Loading…</button>
+  <button class="btn" id="bMode">Game Mode: Survival</button>
+  <button class="btn" id="bXR">Enter VR (Oculus)</button>
+  <button class="btn" disabled>Multiplayer</button>
+  <button class="btn" id="bVR">Headset view: Off</button>
+  <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.3.0)</span><span>Rift DK1 test</span></div>
+</div>
+<div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
+<div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
+<div id="opts" class="scr" hidden>
+  <h2 class="sh">Options</h2>
+  <div id="optList"></div>
+  <button class="btn" id="bNotes">Dev Notes...</button>
+  <button class="btn" id="bDel">Delete World...</button>
+  <button class="btn" id="bOptDone">Done</button>
+</div>
+<div id="notes" class="scr" hidden>
+  <h2 class="sh">Dev Notes</h2>
+  <div class="notes">
+<b>Minecraft VR - internal changelog</b>
+Rift DK1 only. Do not share builds outside the team.
+
+<b>dev 0.0.1</b>
+- first DK1 test. head tracking works
+- world is a flat 16x16 slab
+
+<b>dev 0.0.2</b>
+- terrain + trees
+- lowered FOV, testers felt sick
+
+<b>dev 0.0.3</b>
+- title screen, hotbar, pigs and cows
+
+<b>dev 0.0.4</b>
+- survival test: hearts, fall damage
+
+<b>dev 0.0.5</b>
+- inventory + crafting ported from PC
+
+<b>dev 0.0.6</b>
+- HUD now drawn inside the headset
+
+<b>dev 0.0.7</b>
+- screen goes black when your head clips into a block
+- tester said he saw "someone" inside the terrain before it went black. could not reproduce
+
+<b>dev 0.0.8</b>
+- second arm added
+- same tester says he counted three arms for a second. probably a tracking glitch
+
+<b>dev 0.0.9</b>
+- mob combat, knockback
+
+<b>dev 0.1.0</b>
+- day / night cycle
+- purple + black blocks showing up in the world. they are NOT in the generator code. not fixed
+
+<b>dev 0.1.1</b>
+- sounds and music
+- removed a footstep sound that played while the player was standing still
+- it wasn't one of ours
+
+<b>known issues</b>
+- sign at spawn rewrites itself
+- player list says 2 in singleplayer
+- do not test after dark
+  </div>
+  <button class="btn" id="bNotesDone">Done</button>
+</div>
+<div id="pause" class="scr" hidden>
+  <h2>Game menu</h2>
+  <button class="btn" id="bBack">Back to Game</button>
+  <button class="btn" id="bOpt2">Options...</button>
+  <button class="btn" id="bVR2">Headset view: Off</button>
+  <button class="btn" id="bQuit">Save and Quit to Title</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

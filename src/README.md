@@ -66,3 +66,8 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 - `entMatE` has a faint emissive glow (`entGlow`) so it stays visible in the dark. It's stronger during the bed scene.
 - VR bed scene: the rig turns so the scene plays wherever your head faces when it starts (`s.ry` in `sleepCam`).
 - The other End playback figures still use the normal Steve skin.
+
+## dev 0.8.2 notes
+- VR bed scene fix: the "head inside a block" blackout (`blind`) is now off while sleeping. Your head sits inside the bed block, so in VR the whole scene used to render black.
+- Entity movement stutters: every model drawn with `entMatE` is in `GF`. `gfPre`/`gfPost` wrap the render: the drawn pose holds for random lengths (a frame up to about half a second), sometimes skips sideways or drops a frame. The real pose keeps animating underneath, so the logic is unchanged.
+- Bed scene ending: once the hand tip is within .42 of your eye, block textures scramble (`scramble`, missing texture plus swapped textures), a checker sphere (`glM`) flickers over the view, and a generated digital noise plays (`glitchNoise`, made with WebAudio, no sound file). On the touch the checker fills the view for .22s, then it cuts to black. Everything is restored in `wake`.

@@ -118,7 +118,7 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.1)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.2)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -894,10 +894,10 @@ function recTick(dt){recT-=dt;if(recT>0)return;recT=.1;let hy=yaw,hp=pitch,hr=0,
 const ent={play:0,seen:0,next:60};let ENT=null,blinkT=0;
 const RK=(()=>{const v=new URLSearchParams(location.search).get('rk');return v===null?-1:+v;})();if(RK>=0)ent.next=8;
 const entStage=()=>RK>=0?RK:ent.play<180?0:ent.play<900?1:ent.play<1800?2:3;
-const entMatP=entMat(TX.steve),entMatE=entMat(TX.steve_missing);entMatE.emissiveMap=entMatE.map;
+const GF=new Set();const entMatP=entMat(TX.steve),entMatE=entMat(TX.steve_missing);entMatE.emissiveMap=entMatE.map;
 // the entity glows a little in the dark so it never fully disappears into it
 function entGlow(floor=.3){const c=entMatE.color,b=Math.max(c.r,c.g,c.b);entMatE.emissive.setScalar(Math.max(0,floor-b*.6));}
-function makePlayerModel(m=entMatP){const g=new T.Group(),root=new T.Group();g.add(root);
+function makePlayerModel(m=entMatP){const g=new T.Group(),root=new T.Group();g.add(root);if(m===entMatE)GF.add(g);
   root.add(part(mcBox(8,12,4,16,16,64,64),m,0,18,0));const legs=[];for(const[s,u,v]of[[1,0,16],[-1,16,48]]){const p=new T.Group();p.position.set(s*2/16,12/16,0);const l=new T.Mesh(mcBox(4,12,4,u,v,64,64),m);l.position.y=-6/16;p.add(l);root.add(p);legs.push(p);}
   const neck=new T.Group();neck.position.set(0,24/16,0);neck.rotation.order='YXZ';neck.add(part(mcBox(8,8,8,0,0,64,64),m,0,4,0));root.add(neck);
   const arms=[];for(const s of[1,-1]){const p=new T.Group();p.position.set(s*6/16,22/16,0);const a=new T.Mesh(mcBox(4,12,4,s>0?40:32,s>0?16:48,64,64),m);a.position.y=-4/16;p.add(a);root.add(p);arms.push(p);}
@@ -1045,7 +1045,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.1','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.2','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1143,7 +1143,27 @@ function figTick(dt){if(dim!=='end')return;for(const f of figs){if(f.gone)contin
 let stillT=0,lastPX=0,lastPZ=0,stepsT=200;
 // beds + sleeping. on the third night (or later, once) someone else wants the bed.
 const _eu=new T.Euler();let sleep=null;const BEDF=new URLSearchParams(location.search).has('bed'),_Y=new T.Vector3(0,1,0),_sw=new T.Vector3(),_sq=new T.Quaternion(),_st=new T.Vector3();
+// the entity doesn't move smoothly: the pose you see lags, holds, skips and drops frames like bad playback.
+// the real pose keeps going underneath; only what gets drawn is held. gfPre before render, gfPost after.
+function gfPre(dt){for(const g of GF){if(!g.parent){GF.delete(g);continue;}const d=g.userData.gl||(g.userData.gl={h:0,nodes:[],shw:null,tru:null,off:0});
+  if(!d.nodes.length)g.traverse(o=>d.nodes.push(o));
+  d.tru=d.nodes.map(o=>[o.position.clone(),o.quaternion.clone(),o.visible]);
+  d.h-=dt;if(d.h<=0||!d.shw){const r=Math.random();d.shw=d.tru.map(a=>[a[0].clone(),a[1].clone(),a[2]]);
+    d.h=r<.12?.18+Math.random()*.35:r<.55?.05+Math.random()*.08:.016;d.off=Math.random()<.06?(Math.random()<.5?-1:1)*(.06+Math.random()*.1):0;d.drop=Math.random()<.035;}
+  d.nodes.forEach((o,i)=>{o.position.copy(d.shw[i][0]);o.quaternion.copy(d.shw[i][1]);});
+  if(d.off){g.position.x+=d.off*Math.cos(g.rotation.y);g.position.z-=d.off*Math.sin(g.rotation.y);}
+  if(d.drop)g.visible=false;}}
+function gfPost(){for(const g of GF){const d=g.userData.gl;if(!d||!d.tru)continue;d.nodes.forEach((o,i)=>{o.position.copy(d.tru[i][0]);o.quaternion.copy(d.tru[i][1]);o.visible=d.tru[i][2];});d.tru=null;}}
 const fadeM=new T.Mesh(new T.SphereGeometry(.2,8,6),new T.MeshBasicMaterial({color:0,side:T.BackSide,transparent:true,opacity:0,depthTest:false,depthWrite:false,fog:false}));fadeM.renderOrder=21;fadeM.visible=false;camera.add(fadeM);
+const glTex=TX.missing?tex(TX.missing):null;if(glTex){glTex.wrapS=glTex.wrapT=T.RepeatWrapping;glTex.repeat.set(24,12);}
+const glM=new T.Mesh(new T.SphereGeometry(.19,12,8),new T.MeshBasicMaterial({map:glTex,side:T.BackSide,depthTest:false,depthWrite:false,fog:false,transparent:true}));glM.renderOrder=22;glM.visible=false;camera.add(glM);
+let scrOrig=null;
+function scramble(on,amt=.5){const ms=[];for(const t in TYPES){const m=TYPES[t].mat;if(!m)continue;(Array.isArray(m)?m:[m]).forEach(x=>{if(x&&x.map&&!ms.includes(x))ms.push(x);});}
+  if(!scrOrig)scrOrig=new Map(ms.map(m=>[m,m.map]));const pool=[...scrOrig.values()];
+  for(const m of ms){if(!scrOrig.has(m))continue;m.map=on&&Math.random()<amt?(Math.random()<.6?M.missing.map:pool[Math.floor(Math.random()*pool.length)]):scrOrig.get(m);}}
+function glitchNoise(dur){const a=actx;if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let v=0,hold=0,f=0,ph=0;
+  for(let i=0;i<n;i++){if(--hold<=0){hold=40+Math.random()*900;v=Math.random()*2-1;f=Math.random()<.4?80+Math.random()*900:0;}ph+=f/a.sampleRate;d[i]=(f?(ph%1<.5?.5:-.5):v*.6)*(Math.random()<.02?0:1);}
+  const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=.35*(window.__sfx??1);s.connect(g);g.connect(a.destination);s.start();}
 function setFade(v){fadeM.material.opacity=Math.max(0,Math.min(1,v));fadeM.visible=v>.001;}
 function trySleep(r){if(sleep||dead||gui)return;const k=key(r.x,r.y,r.z),bt=world.get(k),[dx,dz]=BDIR[facing.get(k)||0];let hx=r.x,hz=r.z;if(bt==='bed_foot'){hx+=dx;hz+=dz;}
   if(world.get(key(hx,r.y,hz))!=='bed_head')return;
@@ -1158,18 +1178,21 @@ function beginSleep(hx,y,hz,dx,dz,cut,preview){const r={y};
 function sleepCam(){const s=sleep;yaw=s.yaw;rig.rotation.y=s.yaw;
   if(xrOn){if(s.ry===undefined){_eu.setFromQuaternion(camera.quaternion,'YXZ');s.ry=s.yaw-_eu.y;}rig.rotation.y=s.ry;_sw.copy(camera.position).applyAxisAngle(_Y,s.ry);rig.position.copy(s.eye).sub(_sw);}else{rig.position.copy(s.eye);camera.position.set(0,0,0);camera.rotation.set(s.pc??.05,0,0);}}
 function skipNight(){dayT=.02;ent.day=(ent.day||0)+1;}
-function wake(){const s=sleep;sleep=null;setFade(0);if(s.fig)scene.remove(s.fig.g);let best=null;
+function wake(){const s=sleep;sleep=null;setFade(0);glM.visible=false;scramble(false);if(s.fig)scene.remove(s.fig.g);let best=null;
   for(const[cx,cz]of[[s.x,s.z],[s.x-s.dx,s.z-s.dz]]){for(const[ox,oz]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=cx+ox,z=cz+oz;if(x<0||z<0||x>=N||z>=N)continue;
     if(!has(x,s.y,z)&&!has(x,s.y+1,z)&&has(x,s.y-1,z)){best=[x,z];break;}}if(best)break;}
   if(best)pos.set(best[0]+.5,s.y,best[1]+.5);else pos.set(s.x+.5,s.y+1,s.z+.5);if(!s.preview)spawn.copy(pos);vy=0;fallTop=null;yaw=s.ry??s.yaw;pitch=0;
   handRoot.visible=true;armL.visible=xrOn;$('hud').style.display='';hudMesh.visible=xrOn;if(s.preview)return;if(s.cut){ent.bed=1;nxUpdate();}saveGame();}
 function sleepTick(dt){const s=sleep;if(!s)return;s.t+=dt;
   if(!s.cut){setFade(s.t<.8?0:s.t<2.6?(s.t-.8)/1.8:s.t<3.4?1:1-(s.t-3.4)/1.2);if(s.t>=2.8&&!s.done){s.done=true;if(!s.preview)skipNight();}if(s.t>=4.6)wake();return;}
-  if(s.vanT>=0){const u=s.t-s.vanT;setFade(u<2.4?1:1-(u-2.4)/1.6);if(u>=1.6&&!s.done){s.done=true;if(!s.preview)skipNight();}if(u>=4)wake();return;}
+  glitchTick(s);if(s.vanT>=0){const u=s.t-s.vanT;setFade(u<2.4?1:1-(u-2.4)/1.6);if(u>=1.6&&!s.done){s.done=true;if(!s.preview)skipNight();}if(u>=4)wake();return;}
   cutTick(dt);}
 // t, hip along the bed (0 = foot edge), hip height above the floor, lean
 const CK=[[3,-.6,.75,0],[8,-.6,.75,0],[10,-.6,.75,.75],[11,-.45,.82,.9],[12.6,-.12,.96,1.2],[14,.02,.96,1.2],[14.8,.02,.96,1.2],[16.2,.22,.96,1.22],[17.2,.3,.96,1.25],[19.2,.38,.95,1.36]];
 const ss=u=>u*u*(3-2*u);
+function glitchTick(s){const t=s.t;if(s.gEnd!==undefined){glM.visible=t<s.gEnd;if(t>=s.gEnd){s.gEnd=undefined;s.gx=undefined;}return;}
+  if(s.gx===undefined)return;const u=Math.min(1,(t-s.gx)/.9);s.gn-=1;if(s.gn<=0){s.gn=1+Math.floor(Math.random()*5*(1-u));scramble(true,.25+u*.6);}
+  glM.visible=Math.random()<.04+u*.3;if(s.fig)s.fig.g.visible=Math.random()>.15*u;}
 function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz=s.z-s.dz+.5-s.dz*.5,P=(p,lat,y)=>new T.Vector3(fx+s.dx*p-s.dz*lat,y,fz+s.dz*p+s.dx*lat);
   // eyes close for a moment, open again
   setFade(t<1.6?0:t<2.6?(t-1.6)/1*.93:t<3.4?.93:t<4.4?.93*(1-(t-3.4)):0);
@@ -1198,7 +1221,8 @@ function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz
       if(t<10.4){const w=ss(Math.max(0,Math.min(1,(t-8-k*.4)/1.4))),hang=_sw.clone().add(new T.Vector3(0,-.625,0));tg=hang.lerp(tg,w);}}
     let d=tg.sub(_sw).normalize();
     if(k===0&&t>17.2){const ku=Math.pow(Math.min(1,(t-17.2)/2.2),1.6),de=_st.copy(s.eye).sub(_sw).normalize();d.lerp(de,ku).normalize();
-      const tip=_sw.clone().addScaledVector(d,.625);if(tip.distanceTo(s.eye)<.15||ku>=1){scene.remove(F.g);s.fig=null;s.vanT=t;setFade(1);return;}}
+      const tip=_sw.clone().addScaledVector(d,.625),dist=tip.distanceTo(s.eye);if(dist<.42&&s.gx===undefined){s.gx=t;s.gn=0;glitchNoise(1.2);}
+      if(dist<.15||ku>=1){scene.remove(F.g);s.fig=null;s.vanT=t;s.gEnd=t+.22;glM.visible=true;scramble(false);setFade(1);return;}}
     ap.quaternion.setFromUnitVectors(_dn,d.applyQuaternion(_sq));});
   if(!s.fig)return;
   F.legs.forEach((lp,k)=>{const back=Math.min(1,lean/1.2),d=new T.Vector3(0,-1,0).addScaledVector(fwd,-back*.9).addScaledVector(lat,(k?-1:1)*.06).normalize();lp.quaternion.setFromUnitVectors(_dn,d.applyQuaternion(_sq));});
@@ -1458,22 +1482,22 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.1)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.2)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}
   updateMobs(dt);
   rig.position.copy(pos);if(xrOn)rig.position.y+=hOff;rig.rotation.y=yaw;if(!xrOn){camera.position.set(0,1.62,0);camera.rotation.set(pitch,0,0);}if(sleep)sleepCam();
   const cw=new T.Vector3();camera.getWorldPosition(cw);
-  if(xrOn){const bt=world.get(key(Math.floor(cw.x),Math.floor(cw.y),Math.floor(cw.z)));blind.visible=(!!bt&&bt!=='leaves'&&bt!=='torch')||blinkT>0;}else blind.visible=false;
+  if(xrOn){const bt=world.get(key(Math.floor(cw.x),Math.floor(cw.y),Math.floor(cw.z)));blind.visible=(!sleep&&!!bt&&bt!=='leaves'&&bt!=='torch')||blinkT>0;}else blind.visible=false;
   lightCol(cw.x,cw.y,cw.z,LU.uLoc.value);for(const mm of[arm.material,armL.material,heldItem.material])mm.color.copy(LU.uLoc.value);
   litT-=dt;if(litT<=0){litT=.25;for(const[mm,x,y,z]of litStatic.concat(litExtra))lightCol(x,y,z,mm.color);}portMat.uniforms.t.value+=dt;animT+=dt;lavaTex.offset.y=1-(Math.floor(animT*8)%20+1)/20;nportTex.offset.y=1-(Math.floor(animT*16)%32+1)/32;for(const g of endDeco)if(g.userData.spin)g.rotation.y+=dt*1.5;achTick(dt);sky.position.copy(cw);dayNight(dt,cw);if(state==='game')corrupt(dt);
-  const w=innerWidth,h=innerHeight;
+  gfPre(dt);const w=innerWidth,h=innerHeight;
   if(vr&&state!=='menu'&&!xrOn){renderer.setScissorTest(true);
     for(const e of[-1,1]){camera.getWorldPosition(eyeCam.position);camera.getWorldQuaternion(eyeCam.quaternion);eyeCam.translateX(e*.032);eyeCam.aspect=(w/2)/h;eyeCam.fov=90;eyeCam.updateProjectionMatrix();
       const x=e<0?0:w/2;renderer.setViewport(x,0,w/2,h);renderer.setScissor(x,0,w/2,h);renderer.render(scene,eyeCam);}
     renderer.setScissorTest(false);renderer.setViewport(0,0,w,h);}
-  else renderer.render(scene,camera);}
+  else renderer.render(scene,camera);gfPost();}
 renderer.setAnimationLoop(frame);
 }
 }

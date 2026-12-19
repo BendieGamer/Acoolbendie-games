@@ -118,7 +118,7 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.4)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.5)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -881,7 +881,7 @@ function spawnHostiles(dt){spawnT-=dt;if(spawnT>0||sleep||dim==='room')return;sp
   if(dim==='end'){if(mobs.filter(m=>m.kind==='enderman'&&!m.dead).length>=3)return;for(let i=0;i<10;i++){const x=C0+Math.random()*16,z=C0+Math.random()*16,y=top(x,z);if(y>0&&Math.hypot(x-pos.x,z-pos.z)>8){addMob('enderman',x,y,z);return;}}return;}
   if(mobs.filter(m=>(m.hostile||m.kind==='enderman')&&!m.dead).length>=6)return;
   for(let tries=0;tries<12;tries++){const x=1+Math.random()*(N-2),z=1+Math.random()*(N-2),fl=floorsAt(x,z);if(!fl.length)continue;const y=fl[Math.floor(Math.random()*fl.length)];
-    const dd=Math.hypot(x-pos.x,y-pos.y,z-pos.z);if(dd<10||dd>30||effL(x,y,z)>7||(sunSA>-.12&&(lightAt(x,y,z)>>4)>7))continue;
+    const dd=Math.hypot(x-pos.x,y-pos.y,z-pos.z);if(dd<10||dd>30||effL(x,y,z)>7||(sunSA>-.12&&((lightAt(x,y,z)>>4)>0||y>top(x,z)-6)))continue;
     const r=Math.random();if(r<.13){if(world.has(key(Math.floor(x),y+2,Math.floor(z))))continue;addMob('enderman',x,y,z);return;}addMob(r<.5?'zombie':r<.82?'skeleton':'spider',x,y,z);return;}}
 
 // recordings: the build logs head + hand motion every session
@@ -1045,7 +1045,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.4','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.5','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1268,7 +1268,7 @@ function corrupt(dt){glitchT-=dt;signT-=dt;if(signT<=0){signT=.12;signs.forEach(
   else if(r<.8&&mobs.length){const m=mobs[Math.floor(Math.random()*mobs.length)],old=m.mat.map;m.mat.map=M.missing.map;m.mat.needsUpdate=true;setTimeout(()=>{m.mat.map=old;m.mat.needsUpdate=true;},900);}
   else{const s=signs[Math.floor(Math.random()*3)],old=s.lines;s.lines=['','hello','',''];s.draw();setTimeout(()=>{s.lines=old;s.draw();},700);}}
 // day / night
-let dayT=.42;const DAY=1200;
+let dayT=.05;const DAY=1200;
 const C=h=>new T.Color(h);
 const SKY={dayTop:C(0x6f9cf5),dayHor:C(0xbcd4ff),setTop:C(0x2b2f6a),setHor:C(0xe08a5a),nightTop:C(0x030510),nightHor:C(0x0b0f22)};
 const sunMat=sun.material;sunMat.map=tex(TX.sun);sunMat.color.set(0xffffff);sunMat.transparent=true;sunMat.blending=T.AdditiveBlending;
@@ -1483,7 +1483,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.4)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.5)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

@@ -79,3 +79,7 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 
 ## dev 0.8.4 notes
 - The bed scene line is now "I can see you through the headset." (still `sounds/rec/bed.ogg`, same whisper.py pipeline). It plays at t=13.6, so it finishes before the hand reaches for your face.
+
+## dev 0.8.5 notes
+- Daytime hostile spawns are stricter. From dawn until dusk a hostile mob only spawns where no sky light reaches at all (sky light 0) and at least 6 blocks below the surface, so nothing spawns at cave mouths or in shaded spots near the surface any more. Nights are unchanged.
+- New worlds start in the morning (`dayT=.05`, just after sunrise) instead of `.42`, which was late afternoon.

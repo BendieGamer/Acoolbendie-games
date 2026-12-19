@@ -96,3 +96,8 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 ## Versioning (from 0.9.0 on)
 - The version shown in the game (title screen footer, spawn sign, debug text) is the in-fiction one and must match the newest entry in the Dev Notes changelog (currently **dev 0.2.6**). Every release that changes something visible gets a new dev notes entry, and the shown version moves with it (0.2.7, 0.2.8, ...).
 - The real release numbers (0.4.0 ... 0.9.0) live only in this README and in commit messages. 0.9.1 = version fix.
+
+## Frozen build for episode 1
+- `ep1/` is a frozen copy of the build as of dev 0.2.6 (release 0.9.1), served at https://mcvr-dev-build.onrender.com/ep1/ . It has its own copy of `sounds/`.
+- Never rebuild or edit anything in `ep1/`. Normal development keeps going in `src/` and the root `index.html`.
+- It uses the same origin as the main build, so worlds and saves are shared between the two.

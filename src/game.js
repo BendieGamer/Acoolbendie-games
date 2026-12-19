@@ -573,6 +573,7 @@ function updateMobs(dt){for(let mi=mobs.length-1;mi>=0;mi--){const m=mobs[mi];
     m.hover=(m.hover||0)+dt;m.rodG.position.y=Math.sin(m.hover*2)*.05;m.atk-=dt;
     if(!dead&&d<18&&mode==='survival'){m.tyaw=Math.atan2(-dx,-dz);m.walk=d>6;m.t=1;if(m.atk<=0){m.atk=3.5+Math.random();for(let i=0;i<3;i++)setTimeout(()=>{if(!m.dead&&mobs.includes(m))shootFire(m);},i*320);}}else m.walk=false;}
   if(m.hostile&&m.kind!=='blaze'){m.atk-=dt;const dx=pos.x-m.x,dz=pos.z-m.z,dy=pos.y-m.y,d=Math.hypot(dx,dz);
+    if(dim==='over'&&sunSA>.05&&(lightAt(m.x,m.y+1,m.z)>>4)>=10){m.dsp=(m.dsp||0)+dt;if(m.dsp>2&&(!inView(m.x,m.y+1,m.z)||d>18)){scene.remove(m.g);mobs.splice(mi,1);continue;}}else m.dsp=0;
     if((m.kind==='zombie'||m.kind==='skeleton')&&sunSA>.15&&top(m.x,m.z)<=m.y+.05){m.burn=(m.burn||0)+dt;if(m.burn>1){m.burn=0;m.hp-=2;m.red=.3;if(m.hp<=0){m.dead=true;m.die=0;mobS(m,'death');continue;}}}
     const hunting=!dead&&d<16&&(sunSA<.1||m.kind!=='spider'||m.angry);
     if(hunting){m.tyaw=Math.atan2(-dx,-dz);m.t=1;
@@ -782,7 +783,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.5','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.6','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1220,7 +1221,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.5)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.6)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

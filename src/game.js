@@ -810,7 +810,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.9.0','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.2.6','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1248,7 +1248,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.9.0)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.2.6)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

@@ -92,3 +92,7 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 - Desktop: tools are held diagonally at the right with the head up and to the left, blocks are angled, other items are angled flat, and the empty arm is visible. The swing goes out and down in an arc over `SWT`=.3s and loops while you mine. An empty hand jabs forward instead. Switching items does a quick dip (`eqT`).
 - VR: tools are held like the real thing, handle up through the fist and tilted forward, head pointing ahead; swords point forward along the controller. The trigger swing is just a small wrist flick, since you swing with your own arm.
 - `isTool` decides which items count as tools: names ending in `_pickaxe`, `_axe`, `_shovel`, `_sword` or `_hoe`, plus sticks, rods and bones.
+
+## Versioning (from 0.9.0 on)
+- The version shown in the game (title screen footer, spawn sign, debug text) is the in-fiction one and must match the newest entry in the Dev Notes changelog (currently **dev 0.2.6**). Every release that changes something visible gets a new dev notes entry, and the shown version moves with it (0.2.7, 0.2.8, ...).
+- The real release numbers (0.4.0 ... 0.9.0) live only in this README and in commit messages. 0.9.1 = version fix.

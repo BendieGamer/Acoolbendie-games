@@ -71,3 +71,8 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 - VR bed scene fix: the "head inside a block" blackout (`blind`) is now off while sleeping. Your head sits inside the bed block, so in VR the whole scene used to render black.
 - Entity movement stutters: every model drawn with `entMatE` is in `GF`. `gfPre`/`gfPost` wrap the render: the drawn pose holds for random lengths (a frame up to about half a second), sometimes skips sideways or drops a frame. The real pose keeps animating underneath, so the logic is unchanged.
 - Bed scene ending: once the hand tip is within .42 of your eye, block textures scramble (`scramble`, missing texture plus swapped textures), a checker sphere (`glM`) flickers over the view, and a generated digital noise plays (`glitchNoise`, made with WebAudio, no sound file). On the touch the checker fills the view for .22s, then it cuts to black. Everything is restored in `wake`.
+
+## dev 0.8.3 notes
+- No fades in the bed scenes. Everything is a hard cut to black and back, like an edit: the normal sleep is black from 1s to 3.2s; in the third-night scene the eyes-closed moment is black from 1.6s to 3.6s, and after the touch it holds black until it cuts straight to morning.
+- Voice line in the third-night scene: `sounds/rec/bed.ogg` ("this is my bed."), whispered from the figure's head at t=14.3 while it leans over you. Made the same way as who.ogg (flite voice through whisper.py). Swap the file to change the line.
+- Hostile mobs no longer spawn under open sky once the sun is coming up (`sunSA>-.12` and sky light >7). Caves still spawn. Sleeping through the night also removes hostiles still standing under open sky.

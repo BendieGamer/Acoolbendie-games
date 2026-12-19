@@ -618,7 +618,7 @@ function spawnHostiles(dt){spawnT-=dt;if(spawnT>0||sleep||dim==='room')return;sp
   if(dim==='end'){if(mobs.filter(m=>m.kind==='enderman'&&!m.dead).length>=3)return;for(let i=0;i<10;i++){const x=C0+Math.random()*16,z=C0+Math.random()*16,y=top(x,z);if(y>0&&Math.hypot(x-pos.x,z-pos.z)>8){addMob('enderman',x,y,z);return;}}return;}
   if(mobs.filter(m=>(m.hostile||m.kind==='enderman')&&!m.dead).length>=6)return;
   for(let tries=0;tries<12;tries++){const x=1+Math.random()*(N-2),z=1+Math.random()*(N-2),fl=floorsAt(x,z);if(!fl.length)continue;const y=fl[Math.floor(Math.random()*fl.length)];
-    const dd=Math.hypot(x-pos.x,y-pos.y,z-pos.z);if(dd<10||dd>30||effL(x,y,z)>7)continue;
+    const dd=Math.hypot(x-pos.x,y-pos.y,z-pos.z);if(dd<10||dd>30||effL(x,y,z)>7||(sunSA>-.12&&(lightAt(x,y,z)>>4)>7))continue;
     const r=Math.random();if(r<.13){if(world.has(key(Math.floor(x),y+2,Math.floor(z))))continue;addMob('enderman',x,y,z);return;}addMob(r<.5?'zombie':r<.82?'skeleton':'spider',x,y,z);return;}}
 
 // recordings: the build logs head + hand motion every session
@@ -782,7 +782,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.2','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.3','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -879,7 +879,7 @@ function figTick(dt){if(dim!=='end')return;for(const f of figs){if(f.gone)contin
 // footsteps behind you when you stand still (stage 2+)
 let stillT=0,lastPX=0,lastPZ=0,stepsT=200;
 // beds + sleeping. on the third night (or later, once) someone else wants the bed.
-const _eu=new T.Euler();let sleep=null;const BEDF=new URLSearchParams(location.search).has('bed'),_Y=new T.Vector3(0,1,0),_sw=new T.Vector3(),_sq=new T.Quaternion(),_st=new T.Vector3();
+const _eu=new T.Euler(),_bv=new T.Vector3();let sleep=null;const BEDF=new URLSearchParams(location.search).has('bed'),_Y=new T.Vector3(0,1,0),_sw=new T.Vector3(),_sq=new T.Quaternion(),_st=new T.Vector3();
 // the entity doesn't move smoothly: the pose you see lags, holds, skips and drops frames like bad playback.
 // the real pose keeps going underneath; only what gets drawn is held. gfPre before render, gfPost after.
 function gfPre(dt){for(const g of GF){if(!g.parent){GF.delete(g);continue;}const d=g.userData.gl||(g.userData.gl={h:0,nodes:[],shw:null,tru:null,off:0});
@@ -914,15 +914,15 @@ function beginSleep(hx,y,hz,dx,dz,cut,preview){const r={y};
   try{mus.pause();}catch(e){}musT=Math.max(musT,90);play('step/cloth'+rn(4),.5);}
 function sleepCam(){const s=sleep;yaw=s.yaw;rig.rotation.y=s.yaw;
   if(xrOn){if(s.ry===undefined){_eu.setFromQuaternion(camera.quaternion,'YXZ');s.ry=s.yaw-_eu.y;}rig.rotation.y=s.ry;_sw.copy(camera.position).applyAxisAngle(_Y,s.ry);rig.position.copy(s.eye).sub(_sw);}else{rig.position.copy(s.eye);camera.position.set(0,0,0);camera.rotation.set(s.pc??.05,0,0);}}
-function skipNight(){dayT=.02;ent.day=(ent.day||0)+1;}
+function skipNight(){dayT=.02;ent.day=(ent.day||0)+1;spawnT=20;for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];if((m.hostile||m.kind==='enderman')&&dim==='over'&&(lightAt(Math.floor(m.x),Math.floor(m.y+.5),Math.floor(m.z))>>4)>7){scene.remove(m.g);mobs.splice(i,1);}}}
 function wake(){const s=sleep;sleep=null;setFade(0);glM.visible=false;scramble(false);if(s.fig)scene.remove(s.fig.g);let best=null;
   for(const[cx,cz]of[[s.x,s.z],[s.x-s.dx,s.z-s.dz]]){for(const[ox,oz]of[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=cx+ox,z=cz+oz;if(x<0||z<0||x>=N||z>=N)continue;
     if(!has(x,s.y,z)&&!has(x,s.y+1,z)&&has(x,s.y-1,z)){best=[x,z];break;}}if(best)break;}
   if(best)pos.set(best[0]+.5,s.y,best[1]+.5);else pos.set(s.x+.5,s.y+1,s.z+.5);if(!s.preview)spawn.copy(pos);vy=0;fallTop=null;yaw=s.ry??s.yaw;pitch=0;
   handRoot.visible=true;armL.visible=xrOn;$('hud').style.display='';hudMesh.visible=xrOn;if(s.preview)return;if(s.cut){ent.bed=1;nxUpdate();}saveGame();}
 function sleepTick(dt){const s=sleep;if(!s)return;s.t+=dt;
-  if(!s.cut){setFade(s.t<.8?0:s.t<2.6?(s.t-.8)/1.8:s.t<3.4?1:1-(s.t-3.4)/1.2);if(s.t>=2.8&&!s.done){s.done=true;if(!s.preview)skipNight();}if(s.t>=4.6)wake();return;}
-  glitchTick(s);if(s.vanT>=0){const u=s.t-s.vanT;setFade(u<2.4?1:1-(u-2.4)/1.6);if(u>=1.6&&!s.done){s.done=true;if(!s.preview)skipNight();}if(u>=4)wake();return;}
+  if(!s.cut){setFade(s.t<1?0:1);if(s.t>=2&&!s.done){s.done=true;if(!s.preview)skipNight();}if(s.t>=3.2)wake();return;}
+  glitchTick(s);if(s.vanT>=0){const u=s.t-s.vanT;setFade(1);if(u>=1.6&&!s.done){s.done=true;if(!s.preview)skipNight();}if(u>=3.4)wake();return;}
   cutTick(dt);}
 // t, hip along the bed (0 = foot edge), hip height above the floor, lean
 const CK=[[3,-.6,.75,0],[8,-.6,.75,0],[10,-.6,.75,.75],[11,-.45,.82,.9],[12.6,-.12,.96,1.2],[14,.02,.96,1.2],[14.8,.02,.96,1.2],[16.2,.22,.96,1.22],[17.2,.3,.96,1.25],[19.2,.38,.95,1.36]];
@@ -932,7 +932,7 @@ function glitchTick(s){const t=s.t;if(s.gEnd!==undefined){glM.visible=t<s.gEnd;i
   glM.visible=Math.random()<.04+u*.3;if(s.fig)s.fig.g.visible=Math.random()>.15*u;}
 function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz=s.z-s.dz+.5-s.dz*.5,P=(p,lat,y)=>new T.Vector3(fx+s.dx*p-s.dz*lat,y,fz+s.dz*p+s.dx*lat);
   // eyes close for a moment, open again
-  setFade(t<1.6?0:t<2.6?(t-1.6)/1*.93:t<3.4?.93:t<4.4?.93*(1-(t-3.4)):0);
+  setFade(t>=1.6&&t<3.6?1:0);
   if(t>2.4&&s.snd===0){s.snd=1;const g=world.get(key(Math.floor(fx-s.dx*1.5),s.y-1,Math.floor(fz-s.dz*1.5)))||'grass',m=matOf(g);play('step/'+m+rn(STEPN[m]),.35,1,P(-1.6,0,s.y));}
   if(t>2.95&&s.snd===1){s.snd=2;const g=world.get(key(Math.floor(fx-s.dx*.6),s.y-1,Math.floor(fz-s.dz*.6)))||'grass',m=matOf(g);play('step/'+m+rn(STEPN[m]),.3,1,P(-.7,0,s.y));}
   if(t<3)return;
@@ -944,6 +944,7 @@ function cutTick(dt){const s=sleep,t=s.t,top9=s.y+9/16,fx=s.x-s.dx+.5-s.dx*.5,fz
   const fwd=new T.Vector3(s.dx,0,s.dz),lat=new T.Vector3(-s.dz,0,s.dx);
   // head: watches your face the whole time, with a slow tilt
   F.neck.getWorldPosition(_sw);_st.copy(s.eye).sub(_sw).applyQuaternion(_sq);
+  if(t>=14.3&&!s.said){s.said=1;F.neck.getWorldPosition(_bv);_bv.y+=.25;play('rec/bed',.75,1,_bv.clone());}
   const roll=(t<8?Math.min(.24,(t-4)*.06):.24-Math.min(.14,(t-8)*.05))*(t>4?1:0)+Math.sin(t*.61)*.015;
   F.neck.rotation.set(Math.max(-1.3,Math.min(1.3,Math.atan2(_st.y,Math.hypot(_st.x,_st.z))+Math.sin(t*1.07)*.01)),Math.max(-1.4,Math.min(1.4,Math.atan2(-_st.x,-_st.z)+Math.sin(t*1.31)*.012)),roll);
   // hands: hang, then reach for the bed, then walk forward one at a time
@@ -1219,7 +1220,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.2)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.3)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

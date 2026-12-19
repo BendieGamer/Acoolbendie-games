@@ -118,7 +118,7 @@ h1{margin:0 0 4px;font-weight:400;font-size:clamp(64px,16vw,132px);line-height:.
   <button class="btn" disabled>Multiplayer</button>
   <button class="btn" id="bVR">Headset view: Off</button>
   <div class="row"><button class="btn" id="bOpt" disabled>Options...</button><button class="btn" disabled>Quit Game</button></div>
-  <div class="foot"><span>Minecraft 1.8 VR (dev 0.8.6)</span><span>Rift DK1 test</span></div>
+  <div class="foot"><span>Minecraft 1.8 VR (dev 0.9.0)</span><span>Rift DK1 test</span></div>
 </div>
 <div id="dead" class="scr" hidden><h2 style="font-size:48px;font-weight:400;margin:0 0 20px;text-shadow:3px 3px 0 #3f0000">You died!</h2><button class="btn" id="bRes">Respawn</button></div>
 <div id="gui" class="scr" hidden><div id="gwin"><img id="gbg" alt=""><div id="gtitle"></div><div id="gslots"></div></div><div id="gcur"></div><div id="gtip" hidden></div></div>
@@ -1017,13 +1017,40 @@ function punch(c,dt){if(!c)return;const id=c.userData.hand;punchCD[id]=Math.max(
   crack.visible=true;crack.position.set(hit[0]+.5,hit[1]+.5,hit[2]+.5);crack.material.map=crackT[Math.min(9,Math.floor(pm.p*10))];
   if(pm.p>=1){removeBlock(hit[0],hit[1],hit[2],pm.info.drop);punchMine[id]=null;crack.visible=false;buzz(id,.9,80);}}
 function buzz(id,s,ms){if(xrSession)for(const src of xrSession.inputSources)if(src.handedness===id&&src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])try{src.gamepad.hapticActuators[0].pulse(s,ms)}catch(e){}}
-let swing=0;const doSwing=()=>swing=1;
-function updateHand(dt,moving){const st=inv[slot],t=st&&cube(st.id)?st.id:null,it=st&&!t?st.id:null;held.visible=!!t;heldItem.visible=!!it;arm.visible=!st;if(t)held.material=TYPES[t].mat;if(it&&heldItem.userData.id!==it){heldItem.userData.id=it;heldItem.material.map=itemTex(it);heldItem.material.needsUpdate=true;extrude(it,geo=>{if(heldItem.userData.id===it)heldItem.geometry=geo;});}
-  if(xrOn){arm.visible=true;heldItem.rotation.set(-1.0,0,-Math.PI/4);heldItem.position.set(0,.09,-.13);heldItem.scale.setScalar(.4);held.position.set(0,.02,-.1);}else{heldItem.rotation.set(0,-1.2,.5);heldItem.position.set(.02,.06,0);heldItem.scale.setScalar(.34);held.position.set(0,0,0);}
-  swing=Math.max(0,swing-dt*5);const s=Math.sin(swing*Math.PI);
-  if(xrOn){arm.rotation.set(Math.PI/2-.15,0,0);arm.position.set(0,-.02,.2);handRoot.position.set(0,-.04,-.1-s*.06);handRoot.rotation.set(-s*.6,0,0);return;}
-  const b=moving?Math.sin(performance.now()/160):0;
-  handRoot.position.set(.42+b*.012,-.4-Math.abs(b)*.015-s*.08,-.7-s*.12);handRoot.rotation.set(-s*.6,s*.3,0);}
+// held items. the hand root sits where the fist is; items are placed so their grip lands on it.
+let swingP=-1,eqT=0,lastHeld=0;const SWT=.3;
+const doSwing=()=>{if(swingP<0||swingP>=.9)swingP=0;};
+const _hm1=new T.Matrix4(),_hm2=new T.Matrix4(),_hA=new T.Vector3(),_hB=new T.Vector3(),_hN=new T.Vector3(),_hg=new T.Vector3();
+const IA=new T.Vector3(1,1,0).normalize(),IB=new T.Vector3(-1,1,0).normalize(),IN=new T.Vector3(0,0,1);_hm2.makeBasis(IA,IB,IN).transpose();
+// turn an item so its handle diagonal points along A and its head along B
+function itemAim(o,A,B){_hA.copy(A).normalize();_hB.copy(B).addScaledVector(_hA,-B.dot(_hA)).normalize();_hN.crossVectors(_hA,_hB);_hm1.makeBasis(_hA,_hB,_hN).multiply(_hm2);o.quaternion.setFromRotationMatrix(_hm1);}
+// put the item's grip point (item space) on the parent's origin, plus an offset
+function itemGrip(o,gx,gy,sc,ox=0,oy=0,oz=0){o.scale.setScalar(sc);_hg.set(gx*sc,gy*sc,0).applyQuaternion(o.quaternion);o.position.set(ox-_hg.x,oy-_hg.y,oz-_hg.z);}
+const ROD=new Set(['stick','blaze_rod','bone','arrow','fishing_rod']);
+const isTool=id=>/(_pickaxe|_axe|_shovel|_sword|_hoe)$/.test(id)||ROD.has(id);
+const _dA=new T.Vector3(),_dB=new T.Vector3();
+function updateHand(dt,moving){const st=inv[slot],t=st&&cube(st.id)?st.id:null,it=st&&!t?st.id:null;held.visible=!!t;heldItem.visible=!!it;arm.visible=!st||xrOn;if(t)held.material=TYPES[t].mat;
+  if(it&&heldItem.userData.id!==it){heldItem.userData.id=it;heldItem.material.map=itemTex(it);heldItem.material.needsUpdate=true;extrude(it,geo=>{if(heldItem.userData.id===it)heldItem.geometry=geo;});}
+  const hid=st?st.id:null;if(hid!==lastHeld){if(lastHeld!==0)eqT=1;lastHeld=hid;}eqT=Math.max(0,eqT-dt*5);
+  if(swingP>=0){swingP+=dt/SWT;if(swingP>=1)swingP=(mining&&mine&&!gui)?swingP-1:-1;}
+  const p=Math.max(0,swingP),sq=Math.sqrt(p),a=Math.sin(sq*Math.PI),b=Math.sin(p*Math.PI),c=Math.sin(p*p*Math.PI),e=eqT*eqT;
+  const tool=it&&isTool(it);
+  if(xrOn){
+    // vr: held like the real thing. handle up through the fist, tilted forward; the head points ahead.
+    arm.rotation.set(Math.PI/2-.15,0,0);arm.position.set(0,-.02,.2);
+    if(it){if(tool){if(/_sword$/.test(it)){_dA.set(0,.5,-.87);_dB.set(0,.87,.5);}else{_dA.set(0,.86,-.5);_dB.set(0,.5,.86);}itemAim(heldItem,_dA,_dB);itemGrip(heldItem,-.33,-.33,.5,0,-.01,-.01);}
+      else{heldItem.quaternion.setFromEuler(new T.Euler(-.9,0,0));itemGrip(heldItem,0,-.2,.3,0,.03,-.05);}}
+    held.scale.setScalar(.16);held.rotation.set(.15,.75,0);held.position.set(0,.03,-.07);
+    // trigger swing: a small wrist flick, you do the real swing with your arm
+    handRoot.position.set(0,-.02*e,-.01*b);handRoot.rotation.set(-.35*a-.6*e,0,0);return;}
+  armDesk();
+  if(it){if(tool){_dA.set(-.32,1,-.15);_dB.set(-1,-.2,-.6);itemAim(heldItem,_dA,_dB);itemGrip(heldItem,-.3,-.3,.62,.0,.0,0);}
+    else{heldItem.rotation.set(-.1,-.55,.05);itemGrip(heldItem,0,-.25,.42,-.04,.03,0);}}
+  held.scale.setScalar(.36);held.rotation.set(.12,.78,0);held.position.set(-.1,.12,-.06);
+  const bb=moving?Math.sin(performance.now()/160):0,emp=!st;
+  // swing: out and down in an arc, then back. an empty hand jabs forward instead.
+  handRoot.position.set((emp?.44:.5)+bb*.014-(emp?.16:.26)*a,(emp?-.34:-.5)-Math.abs(bb)*.018+.12*Math.sin(sq*2*Math.PI)-.06*b-.55*e,-.78-(emp?.3:.16)*b);
+  handRoot.rotation.set((emp?-.25:-.95)*a-.5*e+bb*.01,(emp?.2:-.45)*c,(emp?.1:.35)*a);}
 
 // minecraft bitmap font (from the pack)
 const FONT={w:[],sheets:{},ready:false};
@@ -1046,7 +1073,7 @@ function makeSign(x,z,lines,scr){const y=top(x,z),g=new T.Group();
     this.lines.forEach((l,i)=>{let t=l;if(this.scr&&!(this.hold>performance.now()))t=[...l].map(ch=>ch===' '?' ':'#$%&?@0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*39)]).join('');mcText(g2,t,96,6+i*22,'#000',2,true);});tx.needsUpdate=true;}};
   s.draw();g.scale.setScalar(2/3);g.position.set(x+.5,y,z+.5);g.rotation.y=Math.round(Math.atan2(N/2-(x+.5),N/2-(z+.5))/(Math.PI/8))*(Math.PI/8);scene.add(g);signs.push(s);owDeco.push(g);}
 makeSign(SPX-2,SPZ-2,['TEST AREA','spawn chunk','do not build','past edge']);
-makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.8.6','rift dk1','internal only']);
+makeSign(SPX+3,SPZ+1,['VR BUILD','dev 0.9.0','rift dk1','internal only']);
 makeSign(SPX-3,SPZ+2,['notes in','chest','',''] );
 makeSign(SPX+1,SPZ+3,['TEST SIGN 4','line two','line three','line four'],true);
 const chestM=entMat(TX.chest),chest=new T.Group();
@@ -1484,7 +1511,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;
     if(ground&&l>0){stepD=(stepD||0)+sp*dt;if(stepD>1.7){stepD=0;const bt=world.get(key(Math.floor(pos.x),Math.floor(pos.y-.1),Math.floor(pos.z)));if(bt)stepS(bt);}}
     updateHand(dt,l>0&&ground);
     const r2=ray();outline.visible=!!r2;if(r2)outline.position.set(r2.x+.5,r2.y+.5,r2.z+.5);
-    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.8.6)
+    $('dbg').textContent=`Minecraft 1.8 VR (dev 0.9.0)
 \n${fps} fps\nXYZ: ${pos.x.toFixed(1)} / ${pos.y.toFixed(1)} / ${pos.z.toFixed(1)}`;
     $('dbg').style.whiteSpace='pre';
   } else if(state==="menu"){yaw+=dt*.04;}

@@ -86,3 +86,9 @@ Replaces parts of the 0.5.0 notes: eyes are now pearl + blaze powder, and the En
 
 ## dev 0.8.6 notes
 - Daytime cleanup: in the overworld, once the sun is up, any hostile standing in sky light ≥10 for 2s disappears as soon as it's out of view or more than 18 blocks away. This covers mobs left over from the night (under trees, spiders, endermen) and mobs that wander up out of caves. Ones right in front of you still burn or go passive as before.
+
+## dev 0.9.0 notes
+- Held items rewritten (`updateHand`). `itemAim(o,A,B)` turns an extruded item so its handle diagonal (texture bottom-left to top-right) points along A, and `itemGrip(o,gx,gy,scale,...)` puts a grip point on the item (in item space) onto the hand root, so items sit in the fist.
+- Desktop: tools are held diagonally at the right with the head up and to the left, blocks are angled, other items are angled flat, and the empty arm is visible. The swing goes out and down in an arc over `SWT`=.3s and loops while you mine. An empty hand jabs forward instead. Switching items does a quick dip (`eqT`).
+- VR: tools are held like the real thing, handle up through the fist and tilted forward, head pointing ahead; swords point forward along the controller. The trigger swing is just a small wrist flick, since you swing with your own arm.
+- `isTool` decides which items count as tools: names ending in `_pickaxe`, `_axe`, `_shovel`, `_sword` or `_hoe`, plus sticks, rods and bones.
